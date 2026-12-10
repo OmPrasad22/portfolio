@@ -1,0 +1,183 @@
+# pages.config.yml — GitHub-Backed Pages CMS Configuration
+# Connect securely at https://app.pagescms.org using GitHub OAuth
+media:
+  - name: profile_assets
+    label: Profile & Brand Images
+    input: public/assets/profile
+    output: /assets/profile
+  - name: project_assets
+    label: Project Thumbnails
+    input: public/assets/projects
+    output: /assets/projects
+  - name: certificate_assets
+    label: Certificates & Badges
+    input: public/assets/certificates
+    output: /assets/certificates
+  - name: company_assets
+    label: Company Logos
+    input: public/assets/companies
+    output: /assets/companies
+  - name: documents
+    label: Resume & PDF Documents
+    input: public/documents
+    output: /documents
+
+content:
+  - name: profile
+    label: 1. Profile & Hero Section
+    type: file
+    path: public/data/profile.json
+    fields:
+      - { name: name, label: Full Name, type: string, required: true }
+      - { name: designation, label: Primary Designation, type: string, required: true }
+      - { name: rotatingRoles, label: Rotating Hero Roles, type: string, list: true }
+      - { name: introduction, label: Hero Introduction, type: text, required: true }
+      - { name: aboutExtended, label: Extended Bio, type: text }
+      - { name: availabilityStatus, label: Availability Banner, type: string }
+      - { name: location, label: Location, type: string }
+      - { name: yearsExperience, label: Years of Experience, type: string }
+      - { name: profileImage, label: Profile Image, type: image, options: { media: profile_assets } }
+      - { name: resume, label: Latest CV PDF, type: file, options: { media: documents } }
+      - { name: resumeFilename, label: Download Filename, type: string }
+
+  - name: skills
+    label: 2. Technical Skills
+    type: file
+    path: public/data/skills.json
+    fields:
+      - name: items
+        label: Skills List
+        type: object
+        list: true
+        fields:
+          - { name: id, label: Unique ID, type: string, required: true }
+          - { name: name, label: Skill Name, type: string, required: true }
+          - name: category
+            label: Category
+            type: select
+            options:
+              values:
+                - Operating Systems
+                - Cloud Platforms
+                - DevOps Tools
+                - Automation & Scripting
+                - Monitoring & Logging
+                - Databases
+                - Networking
+                - Version Control
+                - Application Support
+          - { name: icon, label: Icon Key, type: string }
+          - { name: proficiency, label: Proficiency % (Optional), type: number }
+          - { name: yearsOfExperience, label: Years (Optional), type: number }
+          - { name: order, label: Display Order, type: number, default: 1 }
+          - { name: visible, label: Visible, type: boolean, default: true }
+
+  - name: experience
+    label: 3. Work Experience
+    type: file
+    path: public/data/experience.json
+    fields:
+      - name: items
+        label: Experience Entries
+        type: object
+        list: true
+        fields:
+          - { name: id, label: ID, type: string, required: true }
+          - { name: company, label: Company Name, type: string, required: true }
+          - { name: role, label: Job Title, type: string, required: true }
+          - { name: employmentType, label: Employment Type, type: string }
+          - { name: startDate, label: Start Date (YYYY-MM), type: string }
+          - { name: endDate, label: End Date or Present, type: string }
+          - { name: location, label: Location, type: string }
+          - { name: companyLogo, label: Company Logo, type: image, options: { media: company_assets } }
+          - { name: responsibilities, label: Responsibilities, type: text, list: true }
+          - { name: keyContributions, label: Key Contributions, type: text, list: true }
+          - { name: technologies, label: Technologies, type: string, list: true }
+          - { name: order, label: Order, type: number }
+          - { name: visible, label: Visible, type: boolean, default: true }
+
+  - name: projects
+    label: 4. Projects Showcase
+    type: file
+    path: public/data/projects.json
+    fields:
+      - name: items
+        label: Projects
+        type: object
+        list: true
+        fields:
+          - { name: id, label: ID, type: string, required: true }
+          - { name: title, label: Project Title, type: string, required: true }
+          - { name: thumbnail, label: Thumbnail Image, type: image, options: { media: project_assets } }
+          - { name: shortDescription, label: Short Description, type: text }
+          - { name: detailedDescription, label: Detailed Description, type: text }
+          - { name: technologies, label: Technologies Used, type: string, list: true }
+          - { name: keyFeatures, label: Key Features, type: string, list: true }
+          - { name: githubUrl, label: GitHub URL, type: string }
+          - { name: liveUrl, label: Live Demo URL, type: string }
+          - { name: category, label: Category, type: string }
+          - { name: featured, label: Featured Project, type: boolean, default: false }
+          - { name: order, label: Order, type: number }
+          - { name: visible, label: Visible, type: boolean, default: true }
+
+  - name: achievements
+    label: 5. Achievements & Certifications
+    type: file
+    path: public/data/achievements.json
+    fields:
+      - name: items
+        label: Achievements
+        type: object
+        list: true
+        fields:
+          - { name: id, label: ID, type: string, required: true }
+          - { name: title, label: Achievement Title, type: string, required: true }
+          - { name: organization, label: Issuing Organization, type: string }
+          - { name: date, label: Issue Date, type: string }
+          - { name: badgeImage, label: Badge Image, type: image, options: { media: certificate_assets } }
+          - { name: description, label: Description, type: text }
+          - { name: verificationUrl, label: Verification URL, type: string }
+          - { name: order, label: Order, type: number }
+          - { name: visible, label: Visible, type: boolean, default: true }
+
+  - name: education
+    label: 6. Education
+    type: file
+    path: public/data/education.json
+    fields:
+      - name: items
+        label: Education Entries
+        type: object
+        list: true
+        fields:
+          - { name: id, label: ID, type: string, required: true }
+          - { name: degree, label: Degree / Qualification, type: string, required: true }
+          - { name: institution, label: Institution Name, type: string }
+          - { name: university, label: University Name, type: string }
+          - { name: startYear, label: Start Year, type: string }
+          - { name: graduationYear, label: Graduation Year, type: string }
+          - { name: grade, label: CGPA / Percentage, type: string }
+          - { name: description, label: Description, type: text }
+          - { name: order, label: Order, type: number }
+          - { name: visible, label: Visible, type: boolean, default: true }
+
+  - name: social_links
+    label: 7. Social & Contact Links (Only 3 Permitted)
+    type: file
+    path: public/data/social-links.json
+    fields:
+      - { name: email, label: Email Address, type: string, required: true }
+      - { name: linkedin, label: LinkedIn URL, type: string, required: true }
+      - { name: github, label: GitHub URL, type: string, required: true }
+
+  - name: website_settings
+    label: 8. Website & Footer Settings
+    type: file
+    path: public/data/website-settings.json
+    fields:
+      - { name: siteTitle, label: Website Title, type: string }
+      - { name: siteDescription, label: SEO Description, type: text }
+      - { name: brandLogoText, label: Brand Logo Text, type: string }
+      - { name: footerSummary, label: Footer Summary, type: text }
+      - { name: copyrightText, label: Footer Copyright, type: string }
+      - { name: dataVersion, label: Cache-Bust Asset Version, type: string }
