@@ -604,6 +604,7 @@ const BrandLogoMark: React.FC<{
   innerRadiusClass: string;
   textSizeClass: string;
 }> = ({ name, profileImage, dataVersion, sizeClass, innerRadiusClass, textSizeClass }) => {
+  const imgRef = useRef<HTMLImageElement | null>(null);
   const [imgLoaded, setImgLoaded] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
 
@@ -615,9 +616,20 @@ const BrandLogoMark: React.FC<{
   useEffect(() => {
     setImgLoaded(false);
     setImgFailed(false);
+
+    if (!src) return;
+    const el = imgRef.current;
+    if (el && el.complete) {
+      if (el.naturalWidth > 0) {
+        setImgLoaded(true);
+      } else {
+        setImgFailed(true);
+      }
+    }
   }, [src]);
 
   const showPhoto = Boolean(src) && !imgFailed;
+  const displayPhoto = showPhoto && imgLoaded;
 
   return (
     <div
@@ -628,20 +640,27 @@ const BrandLogoMark: React.FC<{
       >
         {showPhoto && (
           <img
+            key={src}
+            ref={imgRef}
             src={src}
             alt={`${name || 'OP'} logo`}
-            onLoad={() => setImgLoaded(true)}
+            onLoad={() => {
+              setImgFailed(false);
+              setImgLoaded(true);
+            }}
             onError={() => {
               setImgFailed(true);
               setImgLoaded(false);
             }}
-            className={`w-full h-full object-cover transition-opacity duration-200 ${
-              imgLoaded ? 'opacity-100' : 'opacity-0'
+            className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-200 ${
+              displayPhoto ? 'opacity-100' : 'opacity-0 pointer-events-none'
             }`}
           />
         )}
-        {(!showPhoto || !imgLoaded) && (
-          <span className={`font-mono font-bold ${textSizeClass} text-slate-900 dark:text-[#F1F5F9]`}>
+        {!displayPhoto && (
+          <span
+            className={`font-mono font-bold leading-none whitespace-nowrap ${textSizeClass} text-slate-900 dark:text-[#F1F5F9]`}
+          >
             {getInitials(name)}
           </span>
         )}
