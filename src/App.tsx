@@ -16,8 +16,6 @@ import {
   Calendar,
   Award,
   GraduationCap,
-  Briefcase,
-  FolderGit2,
   ChevronUp,
   Menu,
   X,
@@ -30,16 +28,12 @@ import {
   Layers,
   Cpu,
   ArrowUpRight,
-  SlidersHorizontal,
-  BookOpen,
-  FileText,
   Lock,
-  RefreshCw,
   Eye
 } from 'lucide-react';
 
 // ============================================================================
-// 1. STRICT TYPESCRIPT SCHEMAS (Mirroring src/types/portfolio.ts)
+// 1. STRICT TYPESCRIPT SCHEMAS (Aligned with .pages.yml & public/data/*.json)
 // ============================================================================
 
 export type SkillCategory =
@@ -79,8 +73,8 @@ export interface SkillItem {
   name: string;
   category: SkillCategory;
   icon: string;
-  proficiency?: number; // Optional: omitted on select skills to prevent misleading percentages
-  yearsOfExperience?: number; // Optional
+  proficiency?: number;
+  yearsOfExperience?: number;
   order: number;
   visible: boolean;
 }
@@ -94,7 +88,7 @@ export interface ExperienceItem {
   endDate: string;
   location: string;
   companyLogo: string;
-  summary: string;
+  summary?: string;
   responsibilities: string[];
   keyContributions: string[];
   technologies: string[];
@@ -162,10 +156,10 @@ export interface WebsiteSettingsData {
   siteTitle: string;
   siteDescription: string;
   brandLogoText: string;
-  favicon: string;
-  ogImage: string;
-  navigation: NavItemConfig[];
-  sectionVisibility: {
+  favicon?: string;
+  ogImage?: string;
+  navigation?: NavItemConfig[];
+  sectionVisibility?: {
     skills: boolean;
     experience: boolean;
     projects: boolean;
@@ -173,11 +167,11 @@ export interface WebsiteSettingsData {
     education: boolean;
   };
   footerSummary: string;
-  footerCtaTitle: string;
-  footerCtaSubtitle: string;
+  footerCtaTitle?: string;
+  footerCtaSubtitle?: string;
   copyrightText: string;
-  cmsRepoUrl: string;
-  cmsDashboardUrl: string;
+  cmsRepoUrl?: string;
+  cmsDashboardUrl?: string;
   dataVersion: string;
 }
 
@@ -193,7 +187,7 @@ export interface PortfolioBundle {
 }
 
 // ============================================================================
-// 2. CENTRALIZED JSON DATA LAYER (Mirroring public/data/*.json)
+// 2. CENTRALIZED FALLBACK JSON DATA LAYER (Mirroring public/data/*.json)
 // ============================================================================
 
 const CENTRALIZED_JSON_STORE: PortfolioBundle = {
@@ -211,7 +205,7 @@ const CENTRALIZED_JSON_STORE: PortfolioBundle = {
     introduction:
       'Ensuring seamless application operations, troubleshooting critical production issues, maintaining system reliability, and delivering efficient incident resolution within strict SLAs.',
     aboutExtended:
-      'Assistant System Engineer at TCS with 2 years of experience in production / application support for SBI\'s TCS BaNCS Core Banking Solution, skilled in Linux, SQL, PL/SQL, Shell scripting, Python, Oracle DB, Autosys, incident management, troubleshooting, log analysis, RCA, and automation, with a strong interest in DevOps operations, and process improvement.',
+      "Assistant System Engineer at TCS with 2 years of experience in production / application support for SBI's TCS BaNCS Core Banking Solution, skilled in Linux, SQL, PL/SQL, Shell scripting, Python, Oracle DB, Autosys, incident management, troubleshooting, log analysis, RCA, and automation, with a strong interest in DevOps operations, and process improvement.",
     availabilityStatus: 'Available for Site Reliability Engineer',
     location: 'Mumbai, India · Remote / Hybrid',
     yearsExperience: '2 Years',
@@ -232,13 +226,12 @@ const CENTRALIZED_JSON_STORE: PortfolioBundle = {
         detail: 'Production services & Batch Jobs'
       }
     ],
-    profileImage: '/assets/profile.png',
+    profileImage: '/assets/profile/profile.png',
     resume: '/documents/resume.pdf',
     resumeFilename: 'Om_Prasad_Resume.pdf'
   },
 
   skills: [
-    // 1. Operating Systems
     {
       id: 'sk-linux-rhel',
       name: 'Red Hat Enterprise Linux (RHEL)',
@@ -269,8 +262,6 @@ const CENTRALIZED_JSON_STORE: PortfolioBundle = {
       order: 3,
       visible: true
     },
-
-    // 2. Cloud Platforms
     {
       id: 'sk-aws',
       name: 'Meghdoot',
@@ -300,8 +291,6 @@ const CENTRALIZED_JSON_STORE: PortfolioBundle = {
       order: 6,
       visible: false
     },
-
-    // 3. DevOps Tools
     {
       id: 'sk-kubernetes',
       name: 'Kubernetes & Helm',
@@ -332,8 +321,6 @@ const CENTRALIZED_JSON_STORE: PortfolioBundle = {
       order: 9,
       visible: false
     },
-
-    // 4. Automation & Scripting
     {
       id: 'sk-terraform',
       name: 'Shell/Bash Scripting',
@@ -364,8 +351,6 @@ const CENTRALIZED_JSON_STORE: PortfolioBundle = {
       order: 12,
       visible: false
     },
-
-    // 5. Monitoring & Logging
     {
       id: 'sk-prometheus-grafana',
       name: 'Prometheus & Grafana',
@@ -391,12 +376,11 @@ const CENTRALIZED_JSON_STORE: PortfolioBundle = {
       name: 'OpenTelemetry & Jaeger Tracing',
       category: 'Monitoring & Logging',
       icon: 'activity',
+      proficiency: 82,
       yearsOfExperience: 3,
       order: 15,
       visible: false
     },
-
-    // 6. Databases
     {
       id: 'sk-postgres',
       name: 'Oracle SQL',
@@ -422,12 +406,11 @@ const CENTRALIZED_JSON_STORE: PortfolioBundle = {
       name: 'MongoDB Atlas & Replica Sets',
       category: 'Databases',
       icon: 'database',
+      proficiency: 85,
       yearsOfExperience: 3,
       order: 18,
       visible: false
     },
-
-    // 7. Networking
     {
       id: 'sk-dns-tls',
       name: 'DNS, HTTPS, SFTP',
@@ -448,8 +431,6 @@ const CENTRALIZED_JSON_STORE: PortfolioBundle = {
       order: 20,
       visible: false
     },
-
-    // 8. Version Control
     {
       id: 'sk-github-actions',
       name: 'Git, GitHub Enterprise & GitHub Actions',
@@ -465,12 +446,11 @@ const CENTRALIZED_JSON_STORE: PortfolioBundle = {
       name: 'GitLab CI/CD & Container Registry',
       category: 'Version Control',
       icon: 'git-branch',
+      proficiency: 87,
       yearsOfExperience: 4,
       order: 22,
       visible: false
     },
-
-    // 9. Application Support
     {
       id: 'sk-incident-sre',
       name: 'L2/L3 Incident Triage, RCA & ITIL v4',
@@ -516,7 +496,16 @@ const CENTRALIZED_JSON_STORE: PortfolioBundle = {
         'Automated daily EOD batch validations and health checks across Linux/HP-Unix servers, cutting manual verification effort by 70%.',
         'Improved incident triage turnaround by standardizing log analysis patterns and RCA documentation for recurring core banking alerts.'
       ],
-      technologies: ['Linux (RHEL)', 'Shell Scripting', 'SLAs Manage', 'ITIL v4.0', 'Unix (HP-Unix)', 'Autosys', 'Python', 'Oracle SQL'],
+      technologies: [
+        'Linux (RHEL)',
+        'Shell Scripting',
+        'SLAs Manage',
+        'ITIL v4.0',
+        'Unix (HP-Unix)',
+        'Autosys',
+        'Python',
+        'Oracle SQL'
+      ],
       order: 1,
       visible: true
     },
@@ -554,8 +543,7 @@ const CENTRALIZED_JSON_STORE: PortfolioBundle = {
       endDate: '2024-12',
       location: 'Kolkata, India',
       companyLogo: 'veridian',
-      summary:
-        'Managed 24/7 production environments and database high availability.',
+      summary: 'Managed 24/7 production environments and database high availability.',
       responsibilities: [
         'Application Monitoring & L1 Support: Monitored web applications, performed Linux server health checks, and handled initial incident troubleshooting.',
         'Runbooks & SOPs: Created troubleshooting runbooks, documented SOPs, and prepared daily support reports.'
@@ -586,8 +574,8 @@ const CENTRALIZED_JSON_STORE: PortfolioBundle = {
         'Immutable JSON audit trail committed for compliance and post-mortem review',
         'Native Helm chart with RBAC least-privilege manifests'
       ],
-      githubUrl: 'https://github.com/aaravmehta-sre/aegis-k8s-remediator',
-      liveUrl: 'https://aegis-docs.aaravmehta.dev',
+      githubUrl: 'https://github.com/OmPrasad22/portfolio',
+      liveUrl: 'https://OmPrasad22.github.io/portfolio/',
       category: 'Observability & SRE',
       featured: true,
       order: 1,
@@ -608,8 +596,8 @@ const CENTRALIZED_JSON_STORE: PortfolioBundle = {
         'Automated drift detection and Checkov/tfsec policy scanning in GitHub Actions',
         'Multi-AZ Spot + On-Demand capacity balancing via Karpenter'
       ],
-      githubUrl: 'https://github.com/aaravmehta-sre/terragrid-eks-blueprint',
-      liveUrl: 'https://terragrid.aaravmehta.dev',
+      githubUrl: 'https://github.com/OmPrasad22/portfolio',
+      liveUrl: 'https://OmPrasad22.github.io/portfolio/',
       category: 'Cloud & Infrastructure',
       featured: true,
       order: 2,
@@ -629,72 +617,11 @@ const CENTRALIZED_JSON_STORE: PortfolioBundle = {
         'Live Grafana JSON dashboard provisioning for executive SLA reporting',
         'Webhook integration to freeze non-critical CI/CD deployments when error budget < 10%'
       ],
-      githubUrl: 'https://github.com/aaravmehta-sre/pulseslo-engine',
+      githubUrl: 'https://github.com/OmPrasad22/portfolio',
       category: 'Observability & SRE',
       featured: true,
       order: 3,
       visible: true
-    },
-    {
-      id: 'proj-pg-failover',
-      title: 'SentinelPG — Zero-Data-Loss PostgreSQL HA Lab',
-      thumbnail: 'sentinelpg',
-      shortDescription:
-        'Automated Patroni, etcd, and HAProxy PostgreSQL high-availability topology with chaos fault-injection testing.',
-      detailedDescription:
-        'An automated testing and reference architecture for stateful PostgreSQL workloads on Linux. Simulates primary node crashes, network partitions, and disk saturation while verifying sub-6-second automatic leader election and PgBouncer connection draining.',
-      technologies: ['PostgreSQL', 'Patroni', 'etcd', 'HAProxy', 'Ansible', 'Bash'],
-      keyFeatures: [
-        'Automated failover verification with RPO=0 synchronous replication mode',
-        'Point-in-Time Recovery (PITR) continuous WAL archiving via pgBackRest',
-        'Chaos test harness validating client retry resilience under split-brain scenarios'
-      ],
-      githubUrl: 'https://github.com/aaravmehta-sre/sentinel-pg-ha',
-      category: 'Cloud & Infrastructure',
-      featured: false,
-      order: 4,
-      visible: false
-    },
-    {
-      id: 'proj-gitops-cms',
-      title: 'GitOps Portfolio & Pages CMS Starter',
-      thumbnail: 'gitopscms',
-      shortDescription:
-        'Zero-backend static portfolio engine driven by centralized JSON schemas, Pages CMS GitHub commits, and automated GitHub Pages CI/CD.',
-      detailedDescription:
-        'Engineered to demonstrate secure, serverless content management without exposed API tokens or external databases. Every content mutation via Pages CMS creates an atomic Git commit that triggers GitHub Actions validation, build, and deployment to GitHub Pages.',
-      technologies: ['React', 'TypeScript', 'Tailwind CSS', 'Pages CMS', 'GitHub Actions', 'JSON Schema'],
-      keyFeatures: [
-        '100% static build with strict runtime schema validation and asset path resolution',
-        'GitHub OAuth-authenticated editing via Pages CMS with zero exposed frontend secrets',
-        'Atomic Git history and instant rollback for all portfolio content and PDF resumes'
-      ],
-      githubUrl: 'https://github.com/aaravmehta-sre/gitops-pagescms-portfolio',
-      liveUrl: 'https://aaravmehta-sre.github.io',
-      category: 'Automation & CI/CD',
-      featured: false,
-      order: 5,
-      visible: false
-    },
-    {
-      id: 'proj-netprobe',
-      title: 'NetProbe CLI — L4/L7 Latency & TLS Diagnostics',
-      thumbnail: 'netprobe',
-      shortDescription:
-        'Single-binary Linux diagnostic utility measuring DNS lookup, TCP handshake, TLS negotiation, and TTFB percentiles during live incidents.',
-      detailedDescription:
-        'Built for L2/L3 support engineers troubleshooting intermittent microservice latency spikes. NetProbe breaks down every phase of network transport across internal Kubernetes services and external payment gateways, outputting structured JSON for instant log correlation.',
-      technologies: ['Go', 'Linux Networking', 'TLS/mTLS', 'DNS', 'CLI'],
-      keyFeatures: [
-        'Phase-by-phase breakdown: DNS, TCP SYN, TLS 1.3 handshake, and HTTP TTFB',
-        'X.509 certificate chain validation and SAN expiry warnings',
-        'Zero external runtime dependencies for drop-in use inside minimal distroless containers'
-      ],
-      githubUrl: 'https://github.com/aaravmehta-sre/netprobe-cli',
-      category: 'Developer Tooling',
-      featured: false,
-      order: 6,
-      visible: false
     }
   ],
 
@@ -761,8 +688,7 @@ const CENTRALIZED_JSON_STORE: PortfolioBundle = {
       startYear: '2025',
       graduationYear: '2027',
       grade: '8.0 / 10.0 SGPA',
-      description:
-        'Specialized in Cloud, DevOps operations',
+      description: 'Specialized in Cloud, DevOps operations',
       order: 1,
       visible: true
     },
@@ -774,8 +700,7 @@ const CENTRALIZED_JSON_STORE: PortfolioBundle = {
       startYear: '2021',
       graduationYear: '2024',
       grade: '9.02 / 10.0 CGPA',
-      description:
-        'Core focus on OS, Computer Networks, DBMS, Computer Fundamentals',
+      description: 'Core focus on OS, Computer Networks, DBMS, Computer Fundamentals',
       order: 2,
       visible: true
     }
@@ -818,8 +743,8 @@ const CENTRALIZED_JSON_STORE: PortfolioBundle = {
       'Open to SRE and Production / Application Support Engineer opportunities. Reach out directly via email or connect on LinkedIn.',
     copyrightText: '© 2026 Om Prasad. Engineered with static JSON & Pages CMS GitOps.',
     cmsRepoUrl: 'https://github.com/OmPrasad22/portfolio',
-    cmsDashboardUrl: 'https://app.pagescms.org',
-    dataVersion: '2026.12.10'
+    cmsDashboardUrl: 'https://app.pagescms.org/github/OmPrasad22/portfolio/main',
+    dataVersion: '2026.12.13'
   }
 };
 
@@ -827,10 +752,6 @@ const CENTRALIZED_JSON_STORE: PortfolioBundle = {
 // 3. RUNTIME VALIDATION & DATA LOADER (Mirroring src/utils/dataLoader.ts)
 // ============================================================================
 
-/**
- * Resolves asset paths cleanly across root domains and GitHub Pages subpaths
- * (e.g., https://username.github.io/repo-name/assets/...)
- */
 function resolveRepositoryAssetPath(path: string, version?: string): string {
   if (!path) return '';
   if (/^(https?:|mailto:|data:|blob:)/i.test(path)) return path;
@@ -857,51 +778,58 @@ function resolveRepositoryAssetPath(path: string, version?: string): string {
   return version ? `${fullPath}?v=${encodeURIComponent(version)}` : fullPath;
 }
 
-/**
- * Validates and normalizes JSON payloads (mirroring Zod schema validation),
- * filtering hidden items (`visible: false`) and sorting by `order`.
- */
-function normalizePortfolioData(raw: PortfolioBundle): PortfolioBundle {
-  const safeSort = <T extends { order: number; visible: boolean }>(items: T[]): T[] =>
-    [...items]
+function normalizePortfolioData(raw: Partial<PortfolioBundle>): PortfolioBundle {
+  const fallback = CENTRALIZED_JSON_STORE;
+  const safeSort = <T extends { order?: number; visible?: boolean }>(items: T[]): T[] =>
+    [...(items || [])]
       .filter((item) => item && item.visible !== false)
       .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
 
+  const mergedProfile: ProfileData = {
+    ...fallback.profile,
+    ...(raw.profile || {}),
+    metrics:
+      Array.isArray(raw.profile?.metrics) && raw.profile.metrics.length > 0
+        ? raw.profile.metrics
+        : fallback.profile.metrics,
+    rotatingRoles:
+      Array.isArray(raw.profile?.rotatingRoles) && raw.profile.rotatingRoles.length > 0
+        ? raw.profile.rotatingRoles
+        : [raw.profile?.designation || fallback.profile.designation]
+  };
+
+  const mergedSettings: WebsiteSettingsData = {
+    ...fallback.settings,
+    ...(raw.settings || {}),
+    sectionVisibility: {
+      ...fallback.settings.sectionVisibility!,
+      ...(raw.settings?.sectionVisibility || {})
+    },
+    navigation: Array.isArray(raw.settings?.navigation)
+      ? raw.settings.navigation.filter((n) => n.visible !== false)
+      : fallback.settings.navigation!
+  };
+
   return {
-    profile: {
-      ...raw.profile,
-      rotatingRoles:
-        Array.isArray(raw.profile.rotatingRoles) && raw.profile.rotatingRoles.length > 0
-          ? raw.profile.rotatingRoles
-          : [raw.profile.designation]
-    },
-    skills: safeSort(raw.skills || []),
-    experience: safeSort(raw.experience || []),
-    projects: safeSort(raw.projects || []),
-    achievements: safeSort(raw.achievements || []),
-    education: safeSort(raw.education || []),
+    profile: mergedProfile,
+    skills: safeSort(raw.skills || fallback.skills),
+    experience: safeSort(raw.experience || fallback.experience),
+    projects: safeSort(raw.projects || fallback.projects),
+    achievements: safeSort(raw.achievements || fallback.achievements),
+    education: safeSort(raw.education || fallback.education),
     socialLinks: {
-      email: raw.socialLinks?.email || '',
-      linkedin: raw.socialLinks?.linkedin || '',
-      github: raw.socialLinks?.github || ''
+      email: raw.socialLinks?.email || fallback.socialLinks.email,
+      linkedin: raw.socialLinks?.linkedin || fallback.socialLinks.linkedin,
+      github: raw.socialLinks?.github || fallback.socialLinks.github
     },
-    settings: {
-      ...raw.settings,
-      navigation: (raw.settings?.navigation || []).filter((n) => n.visible !== false)
-    }
+    settings: mergedSettings
   };
 }
 
-/**
- * Hybrid Data Loader:
- * Attempts to fetch `/data/*.json` with cache-busting versioning on deployed GitHub Pages,
- * gracefully falling back to the bundled centralized JSON modules if running in sandboxed preview.
- */
 async function loadCentralizedPortfolioData(): Promise<{
   data: PortfolioBundle;
   sourceMode: 'github-pages-json' | 'bundled-json-layer';
 }> {
-  const version = CENTRALIZED_JSON_STORE.settings.dataVersion;
   const endpoints = [
     'profile.json',
     'skills.json',
@@ -912,6 +840,22 @@ async function loadCentralizedPortfolioData(): Promise<{
     'social-links.json',
     'website-settings.json'
   ];
+
+  // First check website-settings.json so CMS-updated dataVersion busts asset & JSON caches
+  let version = CENTRALIZED_JSON_STORE.settings.dataVersion;
+  try {
+    const settingsProbe = await fetch(resolveRepositoryAssetPath('/data/website-settings.json'), {
+      headers: { Accept: 'application/json' }
+    });
+    if (settingsProbe.ok) {
+      const parsedSettings = await settingsProbe.json();
+      if (parsedSettings?.dataVersion) {
+        version = String(parsedSettings.dataVersion);
+      }
+    }
+  } catch {
+    // Use fallback version
+  }
 
   try {
     const responses = await Promise.all(
@@ -934,17 +878,20 @@ async function loadCentralizedPortfolioData(): Promise<{
         settings
       ] = await Promise.all(responses.map((r) => r.json()));
 
-      const hydrated: PortfolioBundle = {
+      const hydrated: Partial<PortfolioBundle> = {
         profile,
-        skills: Array.isArray(skillsJson) ? skillsJson : skillsJson.items || [],
-        experience: Array.isArray(experienceJson) ? experienceJson : experienceJson.items || [],
-        projects: Array.isArray(projectsJson) ? projectsJson : projectsJson.items || [],
+        skills: Array.isArray(skillsJson) ? skillsJson : skillsJson?.items || [],
+        experience: Array.isArray(experienceJson) ? experienceJson : experienceJson?.items || [],
+        projects: Array.isArray(projectsJson) ? projectsJson : projectsJson?.items || [],
         achievements: Array.isArray(achievementsJson)
           ? achievementsJson
-          : achievementsJson.items || [],
-        education: Array.isArray(educationJson) ? educationJson : educationJson.items || [],
+          : achievementsJson?.items || [],
+        education: Array.isArray(educationJson) ? educationJson : educationJson?.items || [],
         socialLinks,
-        settings
+        settings: {
+          ...(settings || {}),
+          dataVersion: settings?.dataVersion || version
+        }
       };
 
       return {
@@ -953,7 +900,7 @@ async function loadCentralizedPortfolioData(): Promise<{
       };
     }
   } catch {
-    // Expected in single-file preview environments where /data/*.json isn't served separately
+    // Falls back to bundled JSON layer in local/preview environments without /data/*.json
   }
 
   return {
@@ -963,35 +910,33 @@ async function loadCentralizedPortfolioData(): Promise<{
 }
 
 // ============================================================================
-// 4. PROGRAMMATIC VALID PDF GENERATOR FOR CV DOWNLOAD (public/documents/resume.pdf)
+// 4. CV DOWNLOADER (public/documents/resume.pdf with programmatic fallback)
 // ============================================================================
 
-/**
- * Checks if a real repository PDF exists at `profile.resume` (e.g. `/documents/resume.pdf`).
- * If found on your local server or GitHub Pages deployment, downloads that exact PDF;
- * otherwise generates an instant valid PDF from your JSON profile so the button never fails.
- */
 async function triggerResumePdfDownload(bundle: PortfolioBundle, onStatus?: (msg: string) => void) {
   const { profile, experience, skills, achievements, education, socialLinks, settings } = bundle;
-  const filename = profile.resumeFilename || 'resume.pdf';
+  const filename = profile.resumeFilename || 'Om_Prasad_Resume.pdf';
 
   if (profile.resume) {
     try {
       const resolvedUrl = resolveRepositoryAssetPath(profile.resume, settings.dataVersion);
-      const res = await fetch(resolvedUrl, { method: 'HEAD' });
+      const res = await fetch(resolvedUrl);
       const contentType = res.headers.get('content-type') || '';
       if (res.ok && contentType.includes('application/pdf')) {
+        const blob = await res.blob();
+        const objectUrl = URL.createObjectURL(blob);
         const link = document.createElement('a');
-        link.href = resolvedUrl;
+        link.href = objectUrl;
         link.download = filename;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(objectUrl), 4000);
         if (onStatus) onStatus(`Downloaded ${filename}`);
         return;
       }
     } catch {
-      // Fallback to programmatic PDF generation if static PDF file is not yet placed
+      // Fallback to programmatic PDF generation if static PDF is not reachable
     }
   }
 
@@ -1013,13 +958,6 @@ async function triggerResumePdfDownload(bundle: PortfolioBundle, onStatus?: (msg
     { text: 'EXECUTIVE SUMMARY', size: 11, bold: true, gap: 14 },
     { text: profile.introduction, size: 9.5, gap: 13 },
     { text: profile.aboutExtended, size: 9.5, gap: 20 },
-    { text: 'CORE RELIABILITY METRICS', size: 11, bold: true, gap: 14 },
-    ...profile.metrics.map((m) => ({
-      text: `• ${m.label}: ${m.value} (${m.detail})`,
-      size: 9.5,
-      gap: 13
-    })),
-    { text: '', size: 8, gap: 10 },
     { text: 'WORK EXPERIENCE', size: 11, bold: true, gap: 14 },
     ...experience.flatMap((exp) => [
       {
@@ -1056,7 +994,6 @@ async function triggerResumePdfDownload(bundle: PortfolioBundle, onStatus?: (msg
     }))
   ];
 
-  // Wrap long lines cleanly at ~88 characters
   const wrappedOps: string[] = ['BT'];
   let y = 755;
 
@@ -1131,7 +1068,7 @@ async function triggerResumePdfDownload(bundle: PortfolioBundle, onStatus?: (msg
 }
 
 // ============================================================================
-// 5. PERMITTED SOCIAL ICONS COMPONENT (STRICTLY ONLY THREE: EMAIL, LINKEDIN, GITHUB)
+// 5. PERMITTED SOCIAL ICONS COMPONENT (EMAIL, LINKEDIN, GITHUB)
 // ============================================================================
 
 const PermittedSocialIcons: React.FC<{
@@ -1144,7 +1081,6 @@ const PermittedSocialIcons: React.FC<{
 
   return (
     <div className="flex flex-wrap items-center gap-2.5" role="group" aria-label="Contact and social profiles">
-      {/* 1. Email Envelope Icon */}
       <a
         href={`mailto:${socialLinks.email}`}
         aria-label={`Send email to ${socialLinks.email}`}
@@ -1154,7 +1090,6 @@ const PermittedSocialIcons: React.FC<{
         {showLabels && <span className="text-xs font-medium text-[#F1F5F9]">Email</span>}
       </a>
 
-      {/* 2. Official LinkedIn Logo */}
       <a
         href={socialLinks.linkedin}
         target="_blank"
@@ -1172,7 +1107,6 @@ const PermittedSocialIcons: React.FC<{
         {showLabels && <span className="text-xs font-medium text-[#F1F5F9]">LinkedIn</span>}
       </a>
 
-      {/* 3. Official GitHub Logo */}
       <a
         href={socialLinks.github}
         target="_blank"
@@ -1198,7 +1132,7 @@ const PermittedSocialIcons: React.FC<{
 };
 
 // ============================================================================
-// 6. BESPOKE SVG ARCHITECTURE ILLUSTRATIONS & ASSET PREVIEWS
+// 6. PROFILE CARD & ARCHITECTURE ILLUSTRATIONS
 // ============================================================================
 
 const ProfileArchitectureIllustration: React.FC<{
@@ -1210,7 +1144,7 @@ const ProfileArchitectureIllustration: React.FC<{
 
   useEffect(() => {
     setImgFailed(false);
-  }, [profileImage]);
+  }, [profileImage, dataVersion]);
 
   const resolvedPhotoUrl = profileImage
     ? resolveRepositoryAssetPath(profileImage, dataVersion)
@@ -1219,10 +1153,8 @@ const ProfileArchitectureIllustration: React.FC<{
 
   return (
     <div className="relative w-full max-w-[380px] mx-auto select-none">
-      {/* Ambient Glow */}
       <div className="absolute -inset-3 rounded-3xl bg-gradient-to-tr from-[#5B8CFF]/20 via-[#8B7CFF]/15 to-transparent blur-2xl pointer-events-none" />
       <div className="relative rounded-2xl border border-[#263247] bg-[#121826]/90 backdrop-blur-xl p-5 shadow-2xl overflow-hidden">
-        {/* Top Window Chrome */}
         <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-[#263247]">
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-[#5B8CFF]" />
@@ -1235,12 +1167,12 @@ const ProfileArchitectureIllustration: React.FC<{
         </div>
 
         {showRealPhoto ? (
-          <div className="relative rounded-xl bg-[#080B12] border border-[#263247]/80 overflow-hidden aspect-[4/3]">
+          <div className="relative rounded-xl bg-gradient-to-br from-[#192235] via-[#121826] to-[#080B12] border border-[#263247]/80 overflow-hidden aspect-[4/3]">
             <img
               src={resolvedPhotoUrl}
               alt={`${name} — Profile Photograph`}
               onError={() => setImgFailed(true)}
-              className="w-full h-full object-cover object-center"
+              className="w-full h-full object-cover object-top"
             />
             <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-[#080B12]/95 via-[#080B12]/60 to-transparent flex items-center justify-between">
               <span className="font-mono text-[10px] text-[#F1F5F9] px-2.5 py-1 rounded-md bg-[#121826]/90 border border-[#263247]">
@@ -1252,7 +1184,6 @@ const ProfileArchitectureIllustration: React.FC<{
             </div>
           </div>
         ) : (
-          /* Custom Geometric SRE Avatar & Topology SVG Fallback */
           <svg
             viewBox="0 0 340 245"
             className="w-full h-auto rounded-xl bg-[#080B12] border border-[#263247]/80"
@@ -1275,22 +1206,10 @@ const ProfileArchitectureIllustration: React.FC<{
 
             <rect width="340" height="245" fill="url(#microGrid)" />
             <circle cx="170" cy="112" r="95" fill="url(#coreGlow)" />
-
-            {/* Orbital Topology Rings */}
             <circle cx="170" cy="112" r="82" fill="none" stroke="#263247" strokeDasharray="4 4" strokeWidth="1.2" />
             <circle cx="170" cy="112" r="58" fill="none" stroke="#5B8CFF" strokeOpacity="0.35" strokeWidth="1" />
-
-            {/* Connecting Telemetry Lines */}
-            <line x1="64" y1="54" x2="132" y2="90" stroke="#5B8CFF" strokeOpacity="0.45" strokeWidth="1.2" />
-            <line x1="276" y1="54" x2="208" y2="90" stroke="#8B7CFF" strokeOpacity="0.45" strokeWidth="1.2" />
-            <line x1="64" y1="172" x2="132" y2="134" stroke="#8B7CFF" strokeOpacity="0.45" strokeWidth="1.2" />
-            <line x1="276" y1="172" x2="208" y2="134" stroke="#5B8CFF" strokeOpacity="0.45" strokeWidth="1.2" />
-
-            {/* Stylized Executive Engineer Silhouette inside Hex/Circle */}
             <circle cx="170" cy="112" r="44" fill="#121826" stroke="url(#nodeGrad)" strokeWidth="2" />
-            {/* Head */}
             <circle cx="170" cy="97" r="14" fill="#192235" stroke="#5B8CFF" strokeWidth="1.6" />
-            {/* Shoulders */}
             <path
               d="M 143 139 C 145 121, 195 121, 197 139"
               fill="#192235"
@@ -1298,41 +1217,6 @@ const ProfileArchitectureIllustration: React.FC<{
               strokeWidth="1.6"
               strokeLinecap="round"
             />
-
-            {/* Satellite Cluster Nodes */}
-            <g transform="translate(36, 36)">
-              <rect width="56" height="26" rx="6" fill="#121826" stroke="#263247" />
-              <circle cx="12" cy="13" r="3.5" fill="#34D399" />
-              <text x="21" y="16" fill="#F1F5F9" fontSize="9" fontFamily="monospace">
-                EKS-01
-              </text>
-            </g>
-
-            <g transform="translate(248, 36)">
-              <rect width="56" height="26" rx="6" fill="#121826" stroke="#263247" />
-              <circle cx="12" cy="13" r="3.5" fill="#5B8CFF" />
-              <text x="21" y="16" fill="#F1F5F9" fontSize="9" fontFamily="monospace">
-                TF-IaC
-              </text>
-            </g>
-
-            <g transform="translate(36, 162)">
-              <rect width="56" height="26" rx="6" fill="#121826" stroke="#263247" />
-              <circle cx="12" cy="13" r="3.5" fill="#8B7CFF" />
-              <text x="21" y="16" fill="#F1F5F9" fontSize="9" fontFamily="monospace">
-                OTEL
-              </text>
-            </g>
-
-            <g transform="translate(248, 162)">
-              <rect width="56" height="26" rx="6" fill="#121826" stroke="#263247" />
-              <circle cx="12" cy="13" r="3.5" fill="#34D399" />
-              <text x="21" y="16" fill="#F1F5F9" fontSize="9" fontFamily="monospace">
-                99.99%
-              </text>
-            </g>
-
-            {/* Bottom Telemetry Pulse Bar */}
             <rect x="24" y="208" width="292" height="22" rx="6" fill="#121826" stroke="#263247" />
             <circle cx="38" cy="219" r="3.5" fill="#34D399" />
             <text x="48" y="222" fill="#94A3B8" fontSize="9" fontFamily="monospace">
@@ -1341,10 +1225,9 @@ const ProfileArchitectureIllustration: React.FC<{
           </svg>
         )}
 
-        {/* Bottom Live Status Strip */}
         <div className="mt-4 flex items-center justify-between text-xs">
           <span className="font-mono text-[#94A3B8] truncate max-w-[230px]">
-            ASSET: {profileImage || '/assets/profile.png'}
+            ASSET: {profileImage || '/assets/profile/profile.png'}
           </span>
           <span className="inline-flex items-center gap-1.5 text-emerald-400 font-medium shrink-0">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
@@ -1363,10 +1246,7 @@ const ProjectArchitectureThumbnail: React.FC<{ variant: string; title: string }>
   const palettes: Record<string, { primary: string; secondary: string; badge: string }> = {
     aegis: { primary: '#5B8CFF', secondary: '#8B7CFF', badge: 'SELF-HEALING K8S' },
     terragrid: { primary: '#8B7CFF', secondary: '#5B8CFF', badge: 'MULTI-AZ IAC' },
-    pulseslo: { primary: '#5B8CFF', secondary: '#38BDF8', badge: 'BURN-RATE SLO' },
-    sentinelpg: { primary: '#8B7CFF', secondary: '#6366F1', badge: 'PATRONI HA RPO=0' },
-    gitopscms: { primary: '#5B8CFF', secondary: '#8B7CFF', badge: 'PAGES CMS GITOPS' },
-    netprobe: { primary: '#60A5FA', secondary: '#8B7CFF', badge: 'L4/L7 DIAGNOSTICS' }
+    pulseslo: { primary: '#5B8CFF', secondary: '#38BDF8', badge: 'BURN-RATE SLO' }
   };
 
   const theme = palettes[variant] || palettes.aegis;
@@ -1392,35 +1272,29 @@ const ProjectArchitectureThumbnail: React.FC<{ variant: string; title: string }>
         <rect width="400" height="225" fill={`url(#grid-${variant})`} />
         <rect width="400" height="225" fill={`url(#grad-${variant})`} />
 
-        {/* Architecture Node Graph */}
         <g stroke="#263247" strokeWidth="1.5" fill="none">
           <path d="M 85 112 L 165 72 L 245 112 L 320 82" />
           <path d="M 85 112 L 165 152 L 245 112 L 320 144" />
         </g>
 
-        {/* Left Ingress Node */}
         <rect x="35" y="92" width="64" height="40" rx="8" fill="#121826" stroke={theme.primary} strokeWidth="1.5" />
         <text x="67" y="116" textAnchor="middle" fill="#F1F5F9" fontSize="10" fontFamily="monospace">
           INGRESS
         </text>
 
-        {/* Top Control Plane Node */}
         <rect x="135" y="50" width="72" height="40" rx="8" fill="#121826" stroke="#263247" strokeWidth="1.5" />
         <text x="171" y="74" textAnchor="middle" fill="#94A3B8" fontSize="10" fontFamily="monospace">
           CONTROL
         </text>
 
-        {/* Bottom Worker Node */}
         <rect x="135" y="134" width="72" height="40" rx="8" fill="#121826" stroke="#263247" strokeWidth="1.5" />
         <text x="171" y="158" textAnchor="middle" fill="#94A3B8" fontSize="10" fontFamily="monospace">
           WORKERS
         </text>
 
-        {/* Center Hub Node */}
         <circle cx="245" cy="112" r="24" fill="#192235" stroke={theme.secondary} strokeWidth="2" />
         <circle cx="245" cy="112" r="8" fill={theme.primary} />
 
-        {/* Right Telemetry / Output Nodes */}
         <rect x="304" y="64" width="62" height="32" rx="7" fill="#121826" stroke="#263247" />
         <text x="335" y="84" textAnchor="middle" fill="#F1F5F9" fontSize="9.5" fontFamily="monospace">
           METRICS
@@ -1431,7 +1305,6 @@ const ProjectArchitectureThumbnail: React.FC<{ variant: string; title: string }>
           STATE
         </text>
 
-        {/* Top-Left Badge */}
         <rect x="16" y="14" width="136" height="22" rx="6" fill="#121826" stroke="#263247" />
         <text x="84" y="28" textAnchor="middle" fill={theme.primary} fontSize="9.5" fontFamily="monospace" fontWeight="bold">
           {theme.badge}
@@ -1442,12 +1315,10 @@ const ProjectArchitectureThumbnail: React.FC<{ variant: string; title: string }>
 };
 
 // ============================================================================
-// 7. REPOSITORY & PAGES CMS CONFIGURATION BLUEPRINT MODAL
-//    (Exposes real pages.config.yml, deploy.yml & JSON architecture — zero fake auth)
+// 7. PAGES CMS CONFIG REFERENCE (Matches .pages.yml at Repository Root)
 // ============================================================================
 
-const PAGES_CMS_YAML = `# pages.config.yml — GitHub-Backed Pages CMS Configuration
-# Connect securely at https://app.pagescms.org using GitHub OAuth
+const PAGES_CMS_YAML = `# .pages.yml — GitHub-Backed Pages CMS Configuration
 media:
   - name: profile_assets
     label: Profile & Brand Images
@@ -1628,65 +1499,11 @@ content:
       - { name: brandLogoText, label: Brand Logo Text, type: string }
       - { name: footerSummary, label: Footer Summary, type: text }
       - { name: copyrightText, label: Footer Copyright, type: string }
-      - { name: dataVersion, label: Cache-Bust Asset Version, type: string }`;
+      - { name: dataVersion, label: Cache-Bust Asset Version, type: string }
 
-const GITHUB_WORKFLOW_YAML = `# .github/workflows/deploy.yml
-name: Build & Deploy Portfolio to GitHub Pages
-
-on:
-  push:
-    branches: [main]
-  workflow_dispatch:
-
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: "pages"
-  cancel-in-progress: false
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: 'npm'
-
-      - name: Install Dependencies
-        run: npm ci
-
-      - name: Validate JSON Data Schemas
-        run: node -e "['profile','skills','experience','projects','achievements','education','social-links','website-settings'].forEach(f => JSON.parse(require('fs').readFileSync('public/data/' + f + '.json', 'utf8')))"
-
-      - name: Build Static Bundle
-        run: npm run build
-
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload Static Artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: './dist'
-
-  deploy:
-    environment:
-      name: github-pages
-      url: \${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4`;
+settings:
+  content:
+    merge: true`;
 
 const CmsArchitectureModal: React.FC<{
   isOpen: boolean;
@@ -1694,7 +1511,7 @@ const CmsArchitectureModal: React.FC<{
   bundle: PortfolioBundle;
   sourceMode: string;
 }> = ({ isOpen, onClose, bundle, sourceMode }) => {
-  const [activeTab, setActiveTab] = useState<'workflow' | 'pages-yml' | 'deploy-yml' | 'json'>('workflow');
+  const [activeTab, setActiveTab] = useState<'workflow' | 'pages-yml' | 'json'>('workflow');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   if (!isOpen) return null;
@@ -1713,7 +1530,6 @@ const CmsArchitectureModal: React.FC<{
       aria-labelledby="cms-blueprint-title"
     >
       <div className="relative w-full max-w-4xl max-h-[88vh] flex flex-col rounded-2xl border border-[#263247] bg-[#0D111B] shadow-2xl overflow-hidden">
-        {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#263247] bg-[#121826]">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-xl bg-[#5B8CFF]/15 border border-[#5B8CFF]/30 text-[#5B8CFF]">
@@ -1721,10 +1537,10 @@ const CmsArchitectureModal: React.FC<{
             </div>
             <div>
               <h3 id="cms-blueprint-title" className="text-base sm:text-lg font-semibold text-[#F1F5F9]">
-                GitHub-Backed Pages CMS & Static Deployment Architecture
+                Pages CMS (.pages.yml) & Static JSON Architecture
               </h3>
               <p className="text-xs text-[#94A3B8]">
-                Zero exposed secrets · Atomic Git commits · Automated GitHub Pages CI/CD
+                Commits directly to public/data/*.json, public/assets/*, and public/documents/*
               </p>
             </div>
           </div>
@@ -1737,13 +1553,11 @@ const CmsArchitectureModal: React.FC<{
           </button>
         </div>
 
-        {/* Navigation Tabs */}
         <div className="flex flex-wrap items-center gap-2 px-6 py-3 border-b border-[#263247] bg-[#0D111B]">
           {[
-            { id: 'workflow', label: '1. GitOps Workflow & Security' },
-            { id: 'pages-yml', label: '2. pages.config.yml' },
-            { id: 'deploy-yml', label: '3. deploy.yml (Actions)' },
-            { id: 'json', label: '4. Live JSON Data Inspector' }
+            { id: 'workflow', label: '1. GitOps Workflow' },
+            { id: 'pages-yml', label: '2. .pages.yml Schema' },
+            { id: 'json', label: '3. Active JSON State' }
           ].map((tab) => (
             <button
               key={tab.id}
@@ -1759,22 +1573,21 @@ const CmsArchitectureModal: React.FC<{
           ))}
         </div>
 
-        {/* Body */}
         <div className="p-6 overflow-y-auto space-y-5 text-sm text-[#94A3B8]">
           {activeTab === 'workflow' && (
-            <div className="space-y-5">
+            <div className="space-y-4">
               <div className="p-4 rounded-xl border border-[#5B8CFF]/30 bg-[#5B8CFF]/10 text-[#F1F5F9] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 font-semibold text-sm">
                     <Lock className="w-4 h-4 text-[#5B8CFF]" />
-                    Real GitHub OAuth Content Management via Pages CMS
+                    GitHub-Backed Pages CMS Dashboard
                   </div>
                   <p className="text-xs text-[#94A3B8]">
-                    Instead of insecure frontend password prompts or exposed Personal Access Tokens, all content edits authenticate via GitHub OAuth on Pages CMS and commit directly to <code className="text-[#F1F5F9]">public/data/*.json</code>.
+                    Edits made in Pages CMS commit straight to <code className="text-[#F1F5F9]">main</code> and trigger GitHub Actions to rebuild and publish your static site.
                   </p>
                 </div>
                 <a
-                  href={bundle.settings.cmsDashboardUrl}
+                  href={bundle.settings.cmsDashboardUrl || 'https://app.pagescms.org'}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#5B8CFF] hover:bg-[#4A7DF2] text-[#080B12] font-semibold text-xs transition-colors"
@@ -1784,44 +1597,12 @@ const CmsArchitectureModal: React.FC<{
                 </a>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {[
-                  {
-                    step: 'STEP 01 · AUTHENTICATE',
-                    title: 'GitHub Repository OAuth',
-                    desc: 'Owner signs in at app.pagescms.org with GitHub. Repository write permissions are enforced natively by GitHub.'
-                  },
-                  {
-                    step: 'STEP 02 · EDIT & UPLOAD',
-                    title: 'Visual JSON & Asset Editing',
-                    desc: 'Add/edit/reorder skills, projects, experience, certifications, images (/assets/*), and replace /documents/resume.pdf.'
-                  },
-                  {
-                    step: 'STEP 03 · ATOMIC COMMIT',
-                    title: 'Direct Commit to main',
-                    desc: 'Pages CMS validates fields against pages.config.yml and commits updated JSON or binary assets directly to GitHub.'
-                  },
-                  {
-                    step: 'STEP 04 · STATIC DEPLOY',
-                    title: 'GitHub Actions → GitHub Pages',
-                    desc: 'Push triggers .github/workflows/deploy.yml, validating all 8 JSON schemas and deploying static assets globally.'
-                  }
-                ].map((item) => (
-                  <div key={item.step} className="p-4 rounded-xl border border-[#263247] bg-[#121826]">
-                    <span className="font-mono text-[11px] text-[#5B8CFF]">{item.step}</span>
-                    <h4 className="text-[#F1F5F9] font-semibold mt-1">{item.title}</h4>
-                    <p className="text-xs text-[#94A3B8] mt-1.5 leading-relaxed">{item.desc}</p>
-                  </div>
-                ))}
-              </div>
-
               <div className="p-4 rounded-xl border border-[#263247] bg-[#121826] flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span>
-                  Active Runtime Data Layer:{' '}
-                  <strong className="font-mono text-[#F1F5F9]">{sourceMode}</strong>
+                  Active Data Source: <strong className="font-mono text-[#F1F5F9]">{sourceMode}</strong>
                 </span>
                 <span className="font-mono text-[#8B7CFF]">
-                  Schema Version: v{bundle.settings.dataVersion}
+                  dataVersion: {bundle.settings.dataVersion}
                 </span>
               </div>
             </div>
@@ -1830,7 +1611,7 @@ const CmsArchitectureModal: React.FC<{
           {activeTab === 'pages-yml' && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-xs text-[#F1F5F9]">pages.config.yml</span>
+                <span className="font-mono text-xs text-[#F1F5F9]">.pages.yml</span>
                 <button
                   onClick={() => copyText('pages', PAGES_CMS_YAML)}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#263247] bg-[#121826] text-xs text-[#F1F5F9] hover:border-[#5B8CFF]"
@@ -1845,30 +1626,10 @@ const CmsArchitectureModal: React.FC<{
             </div>
           )}
 
-          {activeTab === 'deploy-yml' && (
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-xs text-[#F1F5F9]">.github/workflows/deploy.yml</span>
-                <button
-                  onClick={() => copyText('deploy', GITHUB_WORKFLOW_YAML)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#263247] bg-[#121826] text-xs text-[#F1F5F9] hover:border-[#5B8CFF]"
-                >
-                  {copiedKey === 'deploy' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                  {copiedKey === 'deploy' ? 'Copied' : 'Copy Workflow'}
-                </button>
-              </div>
-              <pre className="p-4 rounded-xl border border-[#263247] bg-[#080B12] font-mono text-xs text-[#F1F5F9] overflow-x-auto leading-relaxed">
-                {GITHUB_WORKFLOW_YAML}
-              </pre>
-            </div>
-          )}
-
           {activeTab === 'json' && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-xs text-[#F1F5F9]">
-                  Centralized JSON State (8 Collections · {bundle.skills.length} Skills · {bundle.projects.length} Projects)
-                </span>
+                <span className="font-mono text-xs text-[#F1F5F9]">Hydrated Portfolio Data</span>
                 <button
                   onClick={() => copyText('json', JSON.stringify(bundle, null, 2))}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#263247] bg-[#121826] text-xs text-[#F1F5F9] hover:border-[#5B8CFF]"
@@ -1980,14 +1741,7 @@ const ProjectDetailsModal: React.FC<{
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#192235] hover:bg-[#232F47] text-[#F1F5F9] border border-[#263247] text-sm font-medium transition-colors"
             >
-              <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  fillRule="evenodd"
-                  clipRule="evenodd"
-                  d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
-                />
-              </svg>
-              Source Repository
+              <span>Source Repository</span>
             </a>
             {project.liveUrl && (
               <a
@@ -1996,7 +1750,7 @@ const ProjectDetailsModal: React.FC<{
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#5B8CFF] hover:bg-[#4A7DF2] text-[#080B12] text-sm font-semibold transition-colors"
               >
-                Live Architecture Docs
+                <span>Live Demo</span>
                 <ExternalLink className="w-4 h-4" />
               </a>
             )}
@@ -2042,7 +1796,7 @@ const renderSkillIcon = (iconKey: string) => {
 };
 
 // ============================================================================
-// 10. MAIN APPLICATION COMPONENT (All 8 Public Sections Driven by JSON)
+// 10. MAIN APPLICATION COMPONENT
 // ============================================================================
 
 export function App() {
@@ -2056,20 +1810,16 @@ export function App() {
   const [isScrolled, setIsScrolled] = useState<boolean>(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
 
-  // Typing role animation state
   const [roleIndex, setRoleIndex] = useState<number>(0);
   const [typedText, setTypedText] = useState<string>('');
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
 
-  // Skills filter state
   const [selectedSkillCategory, setSelectedSkillCategory] = useState<string>('All');
   const [skillSearch, setSkillSearch] = useState<string>('');
 
-  // Projects filter & modal state
   const [selectedProjectFilter, setSelectedProjectFilter] = useState<string>('All');
   const [activeProjectModal, setActiveProjectModal] = useState<ProjectItem | null>(null);
 
-  // CMS Blueprint modal & toast state
   const [cmsModalOpen, setCmsModalOpen] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [copiedEmail, setCopiedEmail] = useState<boolean>(false);
@@ -2083,21 +1833,21 @@ export function App() {
     }, 3400);
   };
 
-  // Load centralized JSON data on mount
   useEffect(() => {
     let mounted = true;
     loadCentralizedPortfolioData().then(({ data, sourceMode: mode }) => {
       if (!mounted) return;
       setBundle(data);
       setSourceMode(mode);
-      document.title = data.settings.siteTitle;
+      if (data.settings.siteTitle) {
+        document.title = data.settings.siteTitle;
+      }
     });
     return () => {
       mounted = false;
     };
   }, []);
 
-  // Scroll listener for sticky frosted glass header
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 24);
@@ -2107,7 +1857,6 @@ export function App() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Active section IntersectionObserver
   useEffect(() => {
     const sectionIds = [
       'home',
@@ -2138,7 +1887,6 @@ export function App() {
     return () => observerRef.current?.disconnect();
   }, [bundle]);
 
-  // Smooth animated typing effect for multiple professional roles
   useEffect(() => {
     const roles = bundle.profile.rotatingRoles;
     if (!roles || roles.length === 0) return;
@@ -2172,7 +1920,6 @@ export function App() {
     return () => clearTimeout(timer);
   }, [typedText, isDeleting, roleIndex, bundle.profile.rotatingRoles]);
 
-  // Derived skill categories & filtered list
   const skillCategories = useMemo(() => {
     const orderedCategories: SkillCategory[] = [
       'Operating Systems',
@@ -2201,7 +1948,6 @@ export function App() {
     });
   }, [bundle.skills, selectedSkillCategory, skillSearch]);
 
-  // Derived project filters & filtered list
   const projectFilters = useMemo(() => {
     const cats = Array.from(new Set(bundle.projects.map((p) => p.category)));
     return ['All', 'Featured', ...cats];
@@ -2236,10 +1982,17 @@ export function App() {
   };
 
   const { profile, settings, socialLinks } = bundle;
+  const navigationItems = settings.navigation || [];
+  const sectionVisibility = settings.sectionVisibility || {
+    skills: true,
+    experience: true,
+    projects: true,
+    achievements: true,
+    education: true
+  };
 
   return (
     <div className="min-h-screen bg-[#080B12] text-[#F1F5F9] antialiased selection:bg-[#5B8CFF]/30 selection:text-[#F1F5F9] overflow-x-hidden">
-      {/* Subtle Ambient Background Lighting & Engineering Grid */}
       <div className="fixed inset-0 pointer-events-none z-0" aria-hidden="true">
         <div
           className="absolute inset-0 opacity-[0.18]"
@@ -2253,9 +2006,7 @@ export function App() {
         <div className="absolute top-1/3 -right-32 w-[480px] h-[480px] rounded-full bg-[#8B7CFF]/10 blur-[140px]" />
       </div>
 
-      {/* ====================================================================
-          SECTION 1: STICKY NAVIGATION / TASK BAR
-         ==================================================================== */}
+      {/* SECTION 1: HEADER */}
       <header
         className={`fixed top-0 inset-x-0 z-40 transition-all duration-300 ${
           isScrolled
@@ -2265,7 +2016,6 @@ export function App() {
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 sm:h-20">
-            {/* Brand Logo */}
             <a
               href="#home"
               onClick={(e) => {
@@ -2289,9 +2039,8 @@ export function App() {
               </span>
             </a>
 
-            {/* Desktop Navigation Links */}
             <nav className="hidden lg:flex items-center gap-1" aria-label="Primary Navigation">
-              {settings.navigation.map((item) => {
+              {navigationItems.map((item) => {
                 const isActive = activeSection === item.href.replace('#', '');
                 return (
                   <a
@@ -2313,7 +2062,6 @@ export function App() {
               })}
             </nav>
 
-            {/* Right Actions: Download CV + Mobile Hamburger */}
             <div className="flex items-center gap-2.5">
               <button
                 onClick={handleDownloadCv}
@@ -2335,10 +2083,9 @@ export function App() {
           </div>
         </div>
 
-        {/* Responsive Mobile Drawer */}
         {mobileMenuOpen && (
           <div className="lg:hidden border-t border-[#263247] bg-[#0D111B]/95 backdrop-blur-xl px-4 pt-3 pb-6 space-y-2 shadow-2xl">
-            {settings.navigation.map((item) => {
+            {navigationItems.map((item) => {
               const isActive = activeSection === item.href.replace('#', '');
               return (
                 <a
@@ -2375,26 +2122,23 @@ export function App() {
       </header>
 
       <main className="relative z-10">
-        {/* ====================================================================
-            SECTION 2: HERO BANNER & ABOUT OVERVIEW
-           ==================================================================== */}
+        {/* SECTION 2: HERO BANNER & ABOUT */}
         <section id="home" className="pt-28 sm:pt-36 pb-16 sm:pb-24 px-4 sm:px-6 lg:px-8">
           <div className="max-w-7xl mx-auto">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
-              {/* Left Column: Identity, Typing Role, CTAs & Social Icons */}
               <div className="lg:col-span-7 space-y-6">
-                {/* Availability Pill */}
-                <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-[#263247] bg-[#121826]/90 backdrop-blur-md">
-                  <span className="relative flex h-2.5 w-2.5">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400" />
-                  </span>
-                  <span className="text-xs font-medium text-[#F1F5F9]">
-                    {profile.availabilityStatus}
-                  </span>
-                </div>
+                {profile.availabilityStatus && (
+                  <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-[#263247] bg-[#121826]/90 backdrop-blur-md">
+                    <span className="relative flex h-2.5 w-2.5">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                      <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400" />
+                    </span>
+                    <span className="text-xs font-medium text-[#F1F5F9]">
+                      {profile.availabilityStatus}
+                    </span>
+                  </div>
+                )}
 
-                {/* Name & Primary Designation */}
                 <div className="space-y-2.5">
                   <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#F1F5F9] leading-[1.1]">
                     {profile.name}
@@ -2404,7 +2148,6 @@ export function App() {
                   </p>
                 </div>
 
-                {/* Animated Typing Role Bar */}
                 <div className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl border border-[#263247] bg-[#0D111B] font-mono text-xs sm:text-sm">
                   <span className="text-[#5B8CFF]">$ role --active</span>
                   <span className="text-[#F1F5F9] font-semibold">
@@ -2413,12 +2156,10 @@ export function App() {
                   </span>
                 </div>
 
-                {/* Short Impactful Introduction */}
                 <p className="text-base sm:text-lg text-[#94A3B8] leading-relaxed max-w-2xl">
                   {profile.introduction}
                 </p>
 
-                {/* Primary Hero CTAs: View My Work, Download CV, Contact Me */}
                 <div className="flex flex-wrap items-center gap-3.5 pt-1">
                   <button
                     onClick={() => scrollToSection('#projects')}
@@ -2445,22 +2186,26 @@ export function App() {
                   </button>
                 </div>
 
-                {/* Location + ONLY 3 Permitted Social Icons */}
                 <div className="pt-3 flex flex-wrap items-center justify-between gap-4 border-t border-[#263247]/80 max-w-2xl">
                   <div className="flex items-center gap-4 text-xs text-[#94A3B8] font-mono">
-                    <span className="inline-flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5 text-[#5B8CFF]" />
-                      {profile.location}
-                    </span>
-                    <span>·</span>
-                    <span>{profile.yearsExperience}</span>
+                    {profile.location && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-[#5B8CFF]" />
+                        {profile.location}
+                      </span>
+                    )}
+                    {profile.yearsExperience && (
+                      <>
+                        <span>·</span>
+                        <span>{profile.yearsExperience}</span>
+                      </>
+                    )}
                   </div>
 
                   <PermittedSocialIcons socialLinks={socialLinks} />
                 </div>
               </div>
 
-              {/* Right Column: Profile Visual & System Telemetry Card */}
               <div className="lg:col-span-5">
                 <ProfileArchitectureIllustration
                   name={profile.name}
@@ -2470,58 +2215,56 @@ export function App() {
               </div>
             </div>
 
-            {/* Integrated About & Production Telemetry Strip */}
-            <div
-              id="about"
-              className="mt-16 sm:mt-20 rounded-2xl border border-[#263247] bg-[#0D111B]/90 backdrop-blur-xl p-6 sm:p-8 shadow-xl scroll-mt-24"
-            >
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                <div className="lg:col-span-6 space-y-3">
-                  <div className="inline-flex items-center gap-2 font-mono text-xs text-[#5B8CFF] uppercase tracking-wider">
-                    <Terminal className="w-4 h-4" />
-                    <span>Engineering Philosophy & Operational Focus</span>
-                  </div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-[#F1F5F9]">
-                    Resilience by Design, Automation by Default
-                  </h2>
-                  <p className="text-sm sm:text-base text-[#94A3B8] leading-relaxed">
-                    {profile.aboutExtended}
-                  </p>
-                </div>
-
-                <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  {profile.metrics.map((metric, idx) => (
-                    <div
-                      key={idx}
-                      className="p-4 rounded-xl border border-[#263247] bg-[#121826] hover:border-[#5B8CFF]/40 transition-colors"
-                    >
-                      <div className="font-mono text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#5B8CFF] to-[#8B7CFF] bg-clip-text text-transparent">
-                        {metric.value}
-                      </div>
-                      <div className="text-xs font-semibold text-[#F1F5F9] mt-1">
-                        {metric.label}
-                      </div>
-                      <p className="text-[11px] text-[#94A3B8] mt-1 leading-snug">
-                        {metric.detail}
-                      </p>
+            {profile.aboutExtended && (
+              <div
+                id="about"
+                className="mt-16 sm:mt-20 rounded-2xl border border-[#263247] bg-[#0D111B]/90 backdrop-blur-xl p-6 sm:p-8 shadow-xl scroll-mt-24"
+              >
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                  <div className="lg:col-span-6 space-y-3">
+                    <div className="inline-flex items-center gap-2 font-mono text-xs text-[#5B8CFF] uppercase tracking-wider">
+                      <Terminal className="w-4 h-4" />
+                      <span>Engineering Philosophy & Operational Focus</span>
                     </div>
-                  ))}
+                    <h2 className="text-xl sm:text-2xl font-bold text-[#F1F5F9]">
+                      Resilience by Design, Automation by Default
+                    </h2>
+                    <p className="text-sm sm:text-base text-[#94A3B8] leading-relaxed">
+                      {profile.aboutExtended}
+                    </p>
+                  </div>
+
+                  <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    {profile.metrics.map((metric, idx) => (
+                      <div
+                        key={idx}
+                        className="p-4 rounded-xl border border-[#263247] bg-[#121826] hover:border-[#5B8CFF]/40 transition-colors"
+                      >
+                        <div className="font-mono text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#5B8CFF] to-[#8B7CFF] bg-clip-text text-transparent">
+                          {metric.value}
+                        </div>
+                        <div className="text-xs font-semibold text-[#F1F5F9] mt-1">
+                          {metric.label}
+                        </div>
+                        <p className="text-[11px] text-[#94A3B8] mt-1 leading-snug">
+                          {metric.detail}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
           </div>
         </section>
 
-        {/* ====================================================================
-            SECTION 3: TECHNICAL SKILLS (All 9 Categories + Honest Proficiency)
-           ==================================================================== */}
-        {settings.sectionVisibility.skills && (
+        {/* SECTION 3: SKILLS */}
+        {sectionVisibility.skills && (
           <section
             id="skills"
             className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-t border-[#263247]/70 bg-[#0D111B]/50 scroll-mt-20"
           >
             <div className="max-w-7xl mx-auto space-y-10">
-              {/* Section Header */}
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
                 <div className="space-y-2">
                   <span className="font-mono text-xs uppercase tracking-widest text-[#5B8CFF]">
@@ -2531,11 +2274,10 @@ export function App() {
                     Skills & Operational Domains
                   </h2>
                   <p className="text-sm sm:text-base text-[#94A3B8] max-w-2xl">
-                    Categorized across 9 core cloud, Linux systems, DevOps, and production reliability disciplines. Managed dynamically via <code className="text-xs font-mono text-[#F1F5F9]">skills.json</code>.
+                    Managed via <code className="text-xs font-mono text-[#F1F5F9]">public/data/skills.json</code> through Pages CMS.
                   </p>
                 </div>
 
-                {/* Search Input */}
                 <div className="relative w-full md:w-72">
                   <Search className="w-4 h-4 text-[#94A3B8] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
@@ -2549,7 +2291,6 @@ export function App() {
                 </div>
               </div>
 
-              {/* Category Filter Tabs */}
               <div className="flex flex-wrap gap-2" role="tablist" aria-label="Skill categories">
                 {skillCategories.map((cat) => {
                   const active = selectedSkillCategory === cat;
@@ -2571,10 +2312,9 @@ export function App() {
                 })}
               </div>
 
-              {/* Skill Cards Grid */}
               {filteredSkills.length === 0 ? (
                 <div className="p-10 rounded-2xl border border-[#263247] bg-[#121826] text-center text-sm text-[#94A3B8]">
-                  No skills match your current filter. Try resetting the category or search term.
+                  No skills match your current filter.
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -2605,7 +2345,6 @@ export function App() {
                         </div>
                       </div>
 
-                      {/* Render proficiency progress bar ONLY when proficiency is explicitly configured in JSON */}
                       {typeof skill.proficiency === 'number' && (
                         <div className="space-y-1.5 pt-1">
                           <div className="flex items-center justify-between text-[11px] font-mono">
@@ -2628,10 +2367,8 @@ export function App() {
           </section>
         )}
 
-        {/* ====================================================================
-            SECTION 4: WORK EXPERIENCE TIMELINE
-           ==================================================================== */}
-        {settings.sectionVisibility.experience && (
+        {/* SECTION 4: WORK EXPERIENCE */}
+        {sectionVisibility.experience && (
           <section
             id="experience"
             className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-t border-[#263247]/70 scroll-mt-20"
@@ -2645,17 +2382,13 @@ export function App() {
                   Work Experience
                 </h2>
                 <p className="text-sm sm:text-base text-[#94A3B8]">
-                  Reverse-chronological leadership across cloud architecture, SRE, and mission-critical application support.
+                  Reverse-chronological experience across core banking operations, Linux/Unix infrastructure, and automation.
                 </p>
               </div>
 
               <div className="relative space-y-8 before:absolute before:inset-y-2 before:left-4 sm:before:left-6 before:w-px before:bg-gradient-to-b before:from-[#5B8CFF] before:via-[#8B7CFF] before:to-[#263247]">
                 {bundle.experience.map((exp, index) => (
-                  <article
-                    key={exp.id}
-                    className="relative pl-12 sm:pl-16"
-                  >
-                    {/* Glowing Timeline Node */}
+                  <article key={exp.id} className="relative pl-12 sm:pl-16">
                     <div
                       className={`absolute left-2 sm:left-4 top-6 w-4 h-4 rounded-full border-2 border-[#080B12] ${
                         index === 0
@@ -2665,7 +2398,6 @@ export function App() {
                     />
 
                     <div className="p-6 sm:p-8 rounded-2xl border border-[#263247] bg-[#121826] hover:border-[#5B8CFF]/40 transition-all shadow-lg space-y-5">
-                      {/* Header Row */}
                       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                         <div className="flex items-start gap-3.5">
                           <div className="w-11 h-11 rounded-xl border border-[#263247] bg-[#080B12] flex items-center justify-center shrink-0 font-mono font-bold text-sm text-[#5B8CFF]">
@@ -2677,10 +2409,14 @@ export function App() {
                             </h3>
                             <div className="flex flex-wrap items-center gap-2 mt-1 text-sm text-[#94A3B8]">
                               <span className="font-semibold text-[#F1F5F9]">{exp.company}</span>
-                              <span>·</span>
-                              <span className="px-2.5 py-0.5 rounded-full text-xs font-mono bg-[#192235] text-[#5B8CFF] border border-[#263247]">
-                                {exp.employmentType}
-                              </span>
+                              {exp.employmentType && (
+                                <>
+                                  <span>·</span>
+                                  <span className="px-2.5 py-0.5 rounded-full text-xs font-mono bg-[#192235] text-[#5B8CFF] border border-[#263247]">
+                                    {exp.employmentType}
+                                  </span>
+                                </>
+                              )}
                             </div>
                           </div>
                         </div>
@@ -2690,57 +2426,64 @@ export function App() {
                             <Calendar className="w-3.5 h-3.5 text-[#5B8CFF]" />
                             {exp.startDate} — {exp.endDate}
                           </span>
-                          <span className="inline-flex items-center gap-1.5">
-                            <MapPin className="w-3.5 h-3.5 text-[#8B7CFF]" />
-                            {exp.location}
-                          </span>
+                          {exp.location && (
+                            <span className="inline-flex items-center gap-1.5">
+                              <MapPin className="w-3.5 h-3.5 text-[#8B7CFF]" />
+                              {exp.location}
+                            </span>
+                          )}
                         </div>
                       </div>
 
-                      <p className="text-sm text-[#94A3B8] leading-relaxed">{exp.summary}</p>
+                      {exp.summary && (
+                        <p className="text-sm text-[#94A3B8] leading-relaxed">{exp.summary}</p>
+                      )}
 
-                      {/* Responsibilities */}
-                      <div className="space-y-2">
-                        <h4 className="text-xs font-mono uppercase tracking-wider text-[#F1F5F9]">
-                          Core Responsibilities
-                        </h4>
-                        <ul className="space-y-2">
-                          {exp.responsibilities.map((resp, idx) => (
-                            <li key={idx} className="flex items-start gap-2.5 text-sm text-[#94A3B8]">
-                              <span className="w-1.5 h-1.5 rounded-full bg-[#5B8CFF] mt-2 shrink-0" />
-                              <span>{resp}</span>
-                            </li>
+                      {exp.responsibilities?.length > 0 && (
+                        <div className="space-y-2">
+                          <h4 className="text-xs font-mono uppercase tracking-wider text-[#F1F5F9]">
+                            Core Responsibilities
+                          </h4>
+                          <ul className="space-y-2">
+                            {exp.responsibilities.map((resp, idx) => (
+                              <li key={idx} className="flex items-start gap-2.5 text-sm text-[#94A3B8]">
+                                <span className="w-1.5 h-1.5 rounded-full bg-[#5B8CFF] mt-2 shrink-0" />
+                                <span>{resp}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {exp.keyContributions?.length > 0 && (
+                        <div className="p-4 rounded-xl border border-[#5B8CFF]/25 bg-[#080B12]/80 space-y-2.5">
+                          <h4 className="text-xs font-mono uppercase tracking-wider text-[#5B8CFF] flex items-center gap-1.5">
+                            <Sparkles className="w-3.5 h-3.5" />
+                            Measurable Impact & Key Contributions
+                          </h4>
+                          <ul className="space-y-2">
+                            {exp.keyContributions.map((contrib, idx) => (
+                              <li key={idx} className="flex items-start gap-2.5 text-sm text-[#F1F5F9]">
+                                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                                <span>{contrib}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {exp.technologies?.length > 0 && (
+                        <div className="flex flex-wrap gap-2 pt-1">
+                          {exp.technologies.map((tech) => (
+                            <span
+                              key={tech}
+                              className="px-3 py-1 rounded-lg text-xs font-mono bg-[#0D111B] text-[#94A3B8] border border-[#263247]"
+                            >
+                              {tech}
+                            </span>
                           ))}
-                        </ul>
-                      </div>
-
-                      {/* Highlighted Measurable Key Contributions */}
-                      <div className="p-4 rounded-xl border border-[#5B8CFF]/25 bg-[#080B12]/80 space-y-2.5">
-                        <h4 className="text-xs font-mono uppercase tracking-wider text-[#5B8CFF] flex items-center gap-1.5">
-                          <Sparkles className="w-3.5 h-3.5" />
-                          Measurable Impact & Key Contributions
-                        </h4>
-                        <ul className="space-y-2">
-                          {exp.keyContributions.map((contrib, idx) => (
-                            <li key={idx} className="flex items-start gap-2.5 text-sm text-[#F1F5F9]">
-                              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                              <span>{contrib}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-
-                      {/* Technologies Used */}
-                      <div className="flex flex-wrap gap-2 pt-1">
-                        {exp.technologies.map((tech) => (
-                          <span
-                            key={tech}
-                            className="px-3 py-1 rounded-lg text-xs font-mono bg-[#0D111B] text-[#94A3B8] border border-[#263247]"
-                          >
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
+                        </div>
+                      )}
                     </div>
                   </article>
                 ))}
@@ -2749,10 +2492,8 @@ export function App() {
           </section>
         )}
 
-        {/* ====================================================================
-            SECTION 5: PROJECTS SHOWCASE (Category Filters + Details Modal)
-           ==================================================================== */}
-        {settings.sectionVisibility.projects && (
+        {/* SECTION 5: PROJECTS */}
+        {sectionVisibility.projects && (
           <section
             id="projects"
             className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-t border-[#263247]/70 bg-[#0D111B]/50 scroll-mt-20"
@@ -2767,11 +2508,10 @@ export function App() {
                     Featured & Technical Projects
                   </h2>
                   <p className="text-sm sm:text-base text-[#94A3B8] max-w-2xl">
-                    Infrastructure blueprints, autonomous remediation engines, and SRE diagnostic tooling managed via <code className="text-xs font-mono text-[#F1F5F9]">projects.json</code>.
+                    Managed via <code className="text-xs font-mono text-[#F1F5F9]">public/data/projects.json</code> through Pages CMS.
                   </p>
                 </div>
 
-                {/* Project Category Filter Pills */}
                 <div className="flex flex-wrap gap-2">
                   {projectFilters.map((filter) => {
                     const active = selectedProjectFilter === filter;
@@ -2792,21 +2532,14 @@ export function App() {
                 </div>
               </div>
 
-              {/* Responsive Project Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {filteredProjects.map((project) => (
                   <article
                     key={project.id}
                     className="group rounded-2xl border border-[#263247] bg-[#121826] hover:border-[#5B8CFF]/60 transition-all duration-300 hover:-translate-y-1 flex flex-col overflow-hidden shadow-lg"
                   >
-                    <div
-                      onClick={() => setActiveProjectModal(project)}
-                      className="cursor-pointer"
-                    >
-                      <ProjectArchitectureThumbnail
-                        variant={project.thumbnail}
-                        title={project.title}
-                      />
+                    <div onClick={() => setActiveProjectModal(project)} className="cursor-pointer">
+                      <ProjectArchitectureThumbnail variant={project.thumbnail} title={project.title} />
                     </div>
 
                     <div className="p-6 flex-1 flex flex-col justify-between space-y-5">
@@ -2837,7 +2570,7 @@ export function App() {
 
                       <div className="space-y-4">
                         <div className="flex flex-wrap gap-1.5">
-                          {project.technologies.slice(0, 4).map((tech) => (
+                          {(project.technologies || []).slice(0, 4).map((tech) => (
                             <span
                               key={tech}
                               className="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-[#080B12] text-[#94A3B8] border border-[#263247]"
@@ -2845,11 +2578,6 @@ export function App() {
                               {tech}
                             </span>
                           ))}
-                          {project.technologies.length > 4 && (
-                            <span className="px-2 py-1 rounded-lg text-[11px] font-mono text-[#94A3B8]">
-                              +{project.technologies.length - 4}
-                            </span>
-                          )}
                         </div>
 
                         <div className="pt-3 border-t border-[#263247] flex items-center justify-between gap-2">
@@ -2862,21 +2590,17 @@ export function App() {
                           </button>
 
                           <div className="flex items-center gap-2">
-                            <a
-                              href={project.githubUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              aria-label={`${project.title} GitHub repository`}
-                              className="p-2 rounded-lg border border-[#263247] bg-[#080B12] text-[#94A3B8] hover:text-[#F1F5F9] hover:border-[#5B8CFF]/50 transition-colors"
-                            >
-                              <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                                <path
-                                  fillRule="evenodd"
-                                  clipRule="evenodd"
-                                  d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
-                                />
-                              </svg>
-                            </a>
+                            {project.githubUrl && (
+                              <a
+                                href={project.githubUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label={`${project.title} GitHub repository`}
+                                className="px-2.5 py-1.5 rounded-lg border border-[#263247] bg-[#080B12] text-[11px] font-mono text-[#94A3B8] hover:text-[#F1F5F9] hover:border-[#5B8CFF]/50 transition-colors"
+                              >
+                                Code
+                              </a>
+                            )}
                             {project.liveUrl && (
                               <a
                                 href={project.liveUrl}
@@ -2899,10 +2623,8 @@ export function App() {
           </section>
         )}
 
-        {/* ====================================================================
-            SECTION 6: ACHIEVEMENTS & CERTIFICATIONS
-           ==================================================================== */}
-        {settings.sectionVisibility.achievements && (
+        {/* SECTION 6: ACHIEVEMENTS */}
+        {sectionVisibility.achievements && (
           <section
             id="achievements"
             className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-t border-[#263247]/70 scroll-mt-20"
@@ -2915,9 +2637,6 @@ export function App() {
                 <h2 className="text-3xl sm:text-4xl font-bold text-[#F1F5F9] tracking-tight">
                   Achievements & Certifications
                 </h2>
-                <p className="text-sm sm:text-base text-[#94A3B8] max-w-2xl">
-                  Verified cloud architecture, Kubernetes administration, and production engineering awards.
-                </p>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -2927,7 +2646,6 @@ export function App() {
                     className="group p-6 rounded-2xl border border-[#263247] bg-[#121826] hover:border-[#8B7CFF]/50 transition-all duration-200 hover:-translate-y-0.5 flex flex-col justify-between gap-5 shadow-lg"
                   >
                     <div className="flex items-start gap-4">
-                      {/* Custom Certification Badge Emblem */}
                       <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#5B8CFF]/20 to-[#8B7CFF]/20 border border-[#5B8CFF]/40 flex items-center justify-center shrink-0">
                         <Award className="w-7 h-7 text-[#5B8CFF]" />
                       </div>
@@ -2945,9 +2663,7 @@ export function App() {
                           {ach.title}
                         </h3>
 
-                        <p className="text-sm text-[#94A3B8] leading-relaxed">
-                          {ach.description}
-                        </p>
+                        <p className="text-sm text-[#94A3B8] leading-relaxed">{ach.description}</p>
                       </div>
                     </div>
 
@@ -2979,10 +2695,8 @@ export function App() {
           </section>
         )}
 
-        {/* ====================================================================
-            SECTION 7: EDUCATION SECTION
-           ==================================================================== */}
-        {settings.sectionVisibility.education && (
+        {/* SECTION 7: EDUCATION */}
+        {sectionVisibility.education && (
           <section
             id="education"
             className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-t border-[#263247]/70 bg-[#0D111B]/50 scroll-mt-20"
@@ -3037,15 +2751,12 @@ export function App() {
         )}
       </main>
 
-      {/* ====================================================================
-          SECTION 8: FOOTER & CONTACT CTA (Strictly Only 3 Permitted Social Icons)
-         ==================================================================== */}
+      {/* SECTION 8: FOOTER & CONTACT */}
       <footer
         id="contact"
         className="relative z-10 border-t border-[#263247] bg-[#080B12] pt-16 sm:pt-20 pb-12 px-4 sm:px-6 lg:px-8 scroll-mt-16"
       >
         <div className="max-w-7xl mx-auto space-y-14">
-          {/* High-Impact Contact CTA Banner */}
           <div className="relative rounded-3xl border border-[#263247] bg-gradient-to-br from-[#121826] via-[#0D111B] to-[#192235] p-8 sm:p-12 overflow-hidden shadow-2xl">
             <div className="absolute -right-24 -top-24 w-72 h-72 rounded-full bg-[#5B8CFF]/15 blur-3xl pointer-events-none" />
             <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-8">
@@ -3054,10 +2765,11 @@ export function App() {
                   06 // Direct Engineering Contact
                 </span>
                 <h2 className="text-2xl sm:text-4xl font-bold text-[#F1F5F9] tracking-tight">
-                  {settings.footerCtaTitle}
+                  {settings.footerCtaTitle || "Let's Engineer Reliable Systems Together"}
                 </h2>
                 <p className="text-sm sm:text-base text-[#94A3B8] leading-relaxed">
-                  {settings.footerCtaSubtitle}
+                  {settings.footerCtaSubtitle ||
+                    'Open to SRE and Production / Application Support Engineer opportunities.'}
                 </p>
               </div>
 
@@ -3089,9 +2801,7 @@ export function App() {
             </div>
           </div>
 
-          {/* Footer Main Grid */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-[#263247]">
-            {/* Brand & Summary */}
             <div className="md:col-span-5 space-y-4">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#5B8CFF] to-[#8B7CFF] p-[1px]">
@@ -3111,17 +2821,15 @@ export function App() {
               <p className="text-sm text-[#94A3B8] leading-relaxed max-w-md">
                 {settings.footerSummary}
               </p>
-              {/* Strictly ONLY the 3 Permitted Social Icons */}
               <PermittedSocialIcons socialLinks={socialLinks} showLabels />
             </div>
 
-            {/* Quick Navigation */}
             <div className="md:col-span-4 space-y-3">
               <h3 className="text-xs font-mono uppercase tracking-wider text-[#F1F5F9]">
                 Quick Navigation
               </h3>
               <ul className="grid grid-cols-2 gap-2 text-sm">
-                {settings.navigation.map((item) => (
+                {navigationItems.map((item) => (
                   <li key={item.id}>
                     <a
                       href={item.href}
@@ -3138,17 +2846,16 @@ export function App() {
               </ul>
             </div>
 
-            {/* GitHub-Backed Pages CMS Management Links */}
             <div className="md:col-span-3 space-y-3">
               <h3 className="text-xs font-mono uppercase tracking-wider text-[#F1F5F9]">
                 Content Management
               </h3>
               <p className="text-xs text-[#94A3B8] leading-relaxed">
-                All portfolio JSON data, images, and PDF resumes are version-controlled in GitHub and edited securely via Pages CMS.
+                All portfolio JSON data, images, and PDF resumes are committed to GitHub and managed via Pages CMS.
               </p>
               <div className="flex flex-col gap-2 pt-1">
                 <a
-                  href={settings.cmsDashboardUrl}
+                  href={settings.cmsDashboardUrl || 'https://app.pagescms.org'}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-[#263247] bg-[#121826] hover:border-[#5B8CFF]/60 text-xs font-medium text-[#F1F5F9] transition-colors"
@@ -3167,7 +2874,6 @@ export function App() {
             </div>
           </div>
 
-          {/* Bottom Copyright & Back-to-Top */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#94A3B8]">
             <p>{settings.copyrightText}</p>
             <button
@@ -3182,7 +2888,6 @@ export function App() {
         </div>
       </footer>
 
-      {/* Modals & Non-Intrusive Toast Notification */}
       <ProjectDetailsModal
         project={activeProjectModal}
         onClose={() => setActiveProjectModal(null)}
