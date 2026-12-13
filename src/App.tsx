@@ -201,7 +201,7 @@ const EMPTY_PORTFOLIO_BUNDLE: PortfolioBundle = {
     location: '',
     yearsExperience: '',
     metrics: [],
-    profileImage: '/assets/profile/profile.png',
+    profileImage: '/assets/profile/profile.webp',
     resume: '/documents/resume.pdf',
     resumeFilename: 'Om_Prasad_Resume.pdf'
   },
@@ -579,7 +579,7 @@ const BrandLogoMark: React.FC<{
   const [imgFailed, setImgFailed] = useState(false);
 
   const src = resolveRepositoryAssetPath(
-    profileImage || '/assets/profile/profile.png',
+    profileImage || '/assets/profile/profile.webp',
     dataVersion
   );
 
@@ -632,7 +632,7 @@ const HeaderAnimatedLogo: React.FC<{
   const [hoverFlip, setHoverFlip] = useState(false);
 
   const src = resolveRepositoryAssetPath(
-    profileImage || '/assets/profile/profile.png',
+    profileImage || '/assets/profile/profile.webp',
     dataVersion
   );
 
@@ -896,7 +896,7 @@ const ProfileArchitectureIllustration: React.FC<{
 
         <div className="mt-4 flex items-center justify-between text-xs">
           <span className="font-mono text-[#94A3B8] truncate max-w-[230px]">
-            ASSET: {profileImage || '/assets/profile/profile.png'}
+            ASSET: {profileImage || '/assets/profile/profile.webp'}
           </span>
           <span className="inline-flex items-center gap-1.5 text-emerald-400 font-medium shrink-0">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
