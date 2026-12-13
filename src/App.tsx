@@ -692,6 +692,7 @@ const HeaderAnimatedLogo: React.FC<{
   profileImage?: string;
   dataVersion?: string;
 }> = ({ name, profileImage, dataVersion }) => {
+  const imgRef = useRef<HTMLImageElement | null>(null);
   const [imgLoaded, setImgLoaded] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
   const [showMonogram, setShowMonogram] = useState(false);
@@ -706,6 +707,17 @@ const HeaderAnimatedLogo: React.FC<{
     setImgLoaded(false);
     setImgFailed(false);
     setShowMonogram(false);
+    setHoverFlip(false);
+
+    if (!src) return;
+    const el = imgRef.current;
+    if (el && el.complete) {
+      if (el.naturalWidth > 0) {
+        setImgLoaded(true);
+      } else {
+        setImgFailed(true);
+      }
+    }
   }, [src]);
 
   useEffect(() => {
@@ -738,7 +750,7 @@ const HeaderAnimatedLogo: React.FC<{
       clearInterval(cycleIntervalId);
       if (returnTimerId) clearTimeout(returnTimerId);
     };
-  }, []);
+  }, [src]);
 
   const canShowPhoto = Boolean(src) && !imgFailed && imgLoaded;
   const initials = getInitials(name);
@@ -762,18 +774,25 @@ const HeaderAnimatedLogo: React.FC<{
           style={{ backfaceVisibility: 'hidden' }}
           className="absolute inset-0 flex items-center justify-center overflow-hidden rounded-[11px]"
         >
-          <img
-            src={src}
-            alt={`${name || 'OP'} logo`}
-            onLoad={() => setImgLoaded(true)}
-            onError={() => {
-              setImgFailed(true);
-              setImgLoaded(false);
-            }}
-            className={`w-full h-full object-cover transition-all duration-500 ease-out motion-reduce:transition-none ${
-              canShowPhoto ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-2'
-            }`}
-          />
+          {src && (
+            <img
+              key={src}
+              ref={imgRef}
+              src={src}
+              alt={`${name || 'OP'} logo`}
+              onLoad={() => {
+                setImgFailed(false);
+                setImgLoaded(true);
+              }}
+              onError={() => {
+                setImgFailed(true);
+                setImgLoaded(false);
+              }}
+              className={`w-full h-full object-cover transition-all duration-500 ease-out motion-reduce:transition-none ${
+                canShowPhoto ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-2'
+              }`}
+            />
+          )}
           {!canShowPhoto && (
             <span className="font-mono font-bold text-sm text-slate-900 dark:text-[#F1F5F9]">
               {initials}
