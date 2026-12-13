@@ -833,21 +833,27 @@ const CENTRALIZED_JSON_STORE: PortfolioBundle = {
  */
 function resolveRepositoryAssetPath(path: string, version?: string): string {
   if (!path) return '';
-  if (/^(https?:|mailto:|data:|blob:)/.test(path)) return path;
+  if (/^(https?:|mailto:|data:|blob:)/i.test(path)) return path;
 
-  let base = '/';
+  let base =
+    typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL
+      ? import.meta.env.BASE_URL
+      : '/';
+
   if (typeof window !== 'undefined') {
     const baseEl = document.querySelector('base');
-    if (baseEl && baseEl.getAttribute('href')) {
-      base = baseEl.getAttribute('href') || '/';
-    } else if ((window as unknown as { __BASE_URL__?: string }).__BASE_URL__) {
-      base = (window as unknown as { __BASE_URL__?: string }).__BASE_URL__ || '/';
+    const customWindowBase = (window as unknown as { __BASE_URL__?: string }).__BASE_URL__;
+    if (baseEl?.getAttribute('href')) {
+      base = baseEl.getAttribute('href') || base;
+    } else if (customWindowBase) {
+      base = customWindowBase;
     }
   }
 
-  const normalizedBase = base.endsWith('/') ? base.slice(0, -1) : base;
+  const normalizedBase = base === '/' ? '' : base.replace(/\/+$/, '');
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
   const fullPath = `${normalizedBase}${normalizedPath}`;
+
   return version ? `${fullPath}?v=${encodeURIComponent(version)}` : fullPath;
 }
 
