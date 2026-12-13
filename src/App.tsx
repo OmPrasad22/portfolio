@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useId } from 'react';
 import {
   Terminal,
   Cloud,
@@ -29,12 +29,16 @@ import {
   Cpu,
   ArrowUpRight,
   Lock,
-  Eye
+  Eye,
+  Sun,
+  Moon
 } from 'lucide-react';
 
 // ============================================================================
 // 1. STRICT TYPESCRIPT SCHEMAS (Aligned with .pages.yml & public/data/*.json)
 // ============================================================================
+
+export type ThemeMode = 'dark' | 'light';
 
 export type SkillCategory =
   | 'Operating Systems'
@@ -238,6 +242,24 @@ const EMPTY_PORTFOLIO_BUNDLE: PortfolioBundle = {
     dataVersion: ''
   }
 };
+
+const THEME_STORAGE_KEY = 'portfolio-theme';
+
+function getInitialTheme(): ThemeMode {
+  if (typeof window === 'undefined') return 'dark';
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'dark' || saved === 'light') {
+      return saved;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+      return 'light';
+    }
+  } catch {
+    // Ignore storage/matchMedia errors in restricted contexts
+  }
+  return 'dark';
+}
 
 function getInitials(name: string): string {
   const parts = (name || '').trim().split(/\s+/).filter(Boolean);
@@ -444,7 +466,7 @@ async function triggerResumePdfDownload(bundle: PortfolioBundle, onStatus?: (msg
       .replace(/\)/g, '\\)');
 
   const lines: { text: string; size: number; bold?: boolean; gap?: number }[] = [
-    { text: profile.name.toUpperCase(), size: 18, bold: true, gap: 22 },
+    { text: (profile.name || 'PORTFOLIO').toUpperCase(), size: 18, bold: true, gap: 22 },
     { text: `${profile.designation} | ${profile.location}`, size: 10.5, bold: true, gap: 15 },
     {
       text: `Email: ${socialLinks.email} | LinkedIn: ${socialLinks.linkedin} | GitHub: ${socialLinks.github}`,
@@ -522,7 +544,9 @@ async function triggerResumePdfDownload(bundle: PortfolioBundle, onStatus?: (msg
   }
   wrappedOps.push('ET');
 
+  const encoder = new TextEncoder();
   const contentStream = wrappedOps.join('\n');
+  const contentBytes = encoder.encode(contentStream);
 
   const objects: string[] = [
     '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
@@ -530,25 +554,30 @@ async function triggerResumePdfDownload(bundle: PortfolioBundle, onStatus?: (msg
     '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>\nendobj\n',
     '4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n',
     '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n',
-    `6 0 obj\n<< /Length ${contentStream.length} >>\nstream\n${contentStream}\nendstream\nendobj\n`
+    `6 0 obj\n<< /Length ${contentBytes.length} >>\nstream\n${contentStream}\nendstream\nendobj\n`
   ];
 
-  let pdf = '%PDF-1.4\n';
+  const headerBytes = encoder.encode('%PDF-1.4\n');
   const offsets: number[] = [0];
+  let byteCursor = headerBytes.length;
+
   for (const obj of objects) {
-    offsets.push(pdf.length);
-    pdf += obj;
+    offsets.push(byteCursor);
+    byteCursor += encoder.encode(obj).length;
   }
 
-  const xrefStart = pdf.length;
-  pdf += `xref\n0 ${objects.length + 1}\n`;
-  pdf += '0000000000 65535 f \n';
-  for (let i = 1; i <= objects.length; i++) {
-    pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
-  }
-  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+  const xrefStart = byteCursor;
+  const xrefPart =
+    `xref\n0 ${objects.length + 1}\n` +
+    '0000000000 65535 f \n' +
+    offsets
+      .slice(1)
+      .map((offset) => `${String(offset).padStart(10, '0')} 00000 n \n`)
+      .join('') +
+    `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
 
-  const blob = new Blob([pdf], { type: 'application/pdf' });
+  const pdfParts: BlobPart[] = [headerBytes, ...objects.map((o) => encoder.encode(o)), encoder.encode(xrefPart)];
+  const blob = new Blob(pdfParts, { type: 'application/pdf' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
@@ -564,7 +593,7 @@ async function triggerResumePdfDownload(bundle: PortfolioBundle, onStatus?: (msg
 }
 
 // ============================================================================
-// 5. BRAND LOGO BADGE (Shows profile image once loaded, else OP)
+// 5. BRAND LOGO BADGE & THEME TOGGLE BUTTON
 // ============================================================================
 
 const BrandLogoMark: React.FC<{
@@ -591,8 +620,12 @@ const BrandLogoMark: React.FC<{
   const showPhoto = Boolean(src) && !imgFailed;
 
   return (
-    <div className={`${sizeClass} rounded-xl bg-gradient-to-br from-[#5B8CFF] to-[#8B7CFF] p-[1px] shadow-md shadow-[#5B8CFF]/20 shrink-0`}>
-      <div className={`relative w-full h-full ${innerRadiusClass} bg-[#080B12] flex items-center justify-center overflow-hidden`}>
+    <div
+      className={`${sizeClass} rounded-xl bg-gradient-to-br from-[#5B8CFF] to-[#8B7CFF] p-[1px] shadow-md shadow-[#5B8CFF]/20 shrink-0`}
+    >
+      <div
+        className={`relative w-full h-full ${innerRadiusClass} bg-white dark:bg-[#080B12] flex items-center justify-center overflow-hidden`}
+      >
         {showPhoto && (
           <img
             src={src}
@@ -608,12 +641,45 @@ const BrandLogoMark: React.FC<{
           />
         )}
         {(!showPhoto || !imgLoaded) && (
-          <span className={`font-mono font-bold ${textSizeClass} text-[#F1F5F9]`}>
+          <span className={`font-mono font-bold ${textSizeClass} text-slate-900 dark:text-[#F1F5F9]`}>
             {getInitials(name)}
           </span>
         )}
       </div>
     </div>
+  );
+};
+
+const ThemeToggleButton: React.FC<{
+  theme: ThemeMode;
+  onToggle: () => void;
+  compact?: boolean;
+}> = ({ theme, onToggle, compact = false }) => {
+  const isDark = theme === 'dark';
+
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+      aria-pressed={!isDark}
+      title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+      className={`inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-[#263247] bg-white dark:bg-[#121826] text-slate-700 dark:text-[#F1F5F9] hover:border-[#5B8CFF]/60 hover:bg-slate-100 dark:hover:bg-[#192235] transition-all duration-200 shadow-sm cursor-pointer ${
+        compact ? 'p-2.5' : 'px-3 py-2.5 text-xs font-medium'
+      }`}
+    >
+      {isDark ? (
+        <>
+          <Sun className="w-4 h-4 text-amber-400" />
+          {!compact && <span>Light</span>}
+        </>
+      ) : (
+        <>
+          <Moon className="w-4 h-4 text-[#5B8CFF]" />
+          {!compact && <span>Dark</span>}
+        </>
+      )}
+    </button>
   );
 };
 
@@ -690,9 +756,8 @@ const HeaderAnimatedLogo: React.FC<{
           transformStyle: 'preserve-3d',
           transform: isFlippedToOp ? 'rotateY(180deg)' : 'rotateY(0deg)'
         }}
-        className="relative block w-full h-full rounded-[11px] bg-[#080B12] transition-transform duration-500 motion-reduce:transition-none"
+        className="relative block w-full h-full rounded-[11px] bg-white dark:bg-[#080B12] transition-transform duration-500 motion-reduce:transition-none"
       >
-        {/* Front face (default): Profile image */}
         <span
           style={{ backfaceVisibility: 'hidden' }}
           className="absolute inset-0 flex items-center justify-center overflow-hidden rounded-[11px]"
@@ -706,25 +771,22 @@ const HeaderAnimatedLogo: React.FC<{
               setImgLoaded(false);
             }}
             className={`w-full h-full object-cover transition-all duration-500 ease-out motion-reduce:transition-none ${
-              canShowPhoto
-                ? 'opacity-100 translate-x-0'
-                : 'opacity-0 translate-x-2'
+              canShowPhoto ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-2'
             }`}
           />
           {!canShowPhoto && (
-            <span className="font-mono font-bold text-sm text-[#F1F5F9]">
+            <span className="font-mono font-bold text-sm text-slate-900 dark:text-[#F1F5F9]">
               {initials}
             </span>
           )}
         </span>
 
-        {/* Back face: OP monogram */}
         <span
           style={{
             backfaceVisibility: 'hidden',
             transform: 'rotateY(180deg)'
           }}
-          className="absolute inset-0 flex items-center justify-center font-mono font-bold text-sm text-[#F1F5F9] rounded-[11px] bg-[#080B12]"
+          className="absolute inset-0 flex items-center justify-center font-mono font-bold text-sm text-slate-900 dark:text-[#F1F5F9] rounded-[11px] bg-white dark:bg-[#080B12]"
         >
           {initials}
         </span>
@@ -746,12 +808,14 @@ const PermittedSocialIcons: React.FC<{
       {socialLinks.email && (
         <a
           href={`mailto:${socialLinks.email}`}
+          target= "_blank"
           aria-label={`Send email to ${socialLinks.email}`}
-          target="_blank"
-          className={`group inline-flex items-center justify-center rounded-xl border border-[#263247] bg-[#121826]/90 text-[#94A3B8] hover:text-[#F1F5F9] hover:border-[#5B8CFF]/60 hover:bg-[#192235] transition-all duration-200 hover:-translate-y-0.5 shadow-sm ${btnPadding}`}
+          className={`group inline-flex items-center justify-center rounded-xl border border-slate-200 dark:border-[#263247] bg-white dark:bg-[#121826]/90 text-slate-600 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-[#F1F5F9] hover:border-[#5B8CFF]/60 hover:bg-slate-100 dark:hover:bg-[#192235] transition-all duration-200 hover:-translate-y-0.5 shadow-sm ${btnPadding}`}
         >
           <Mail className={`${iconDim} text-[#5B8CFF] transition-transform duration-200 group-hover:scale-110`} />
-          {showLabels && <span className="text-xs font-medium text-[#F1F5F9]">Email</span>}
+          {showLabels && (
+            <span className="text-xs font-medium text-slate-900 dark:text-[#F1F5F9]">Email</span>
+          )}
         </a>
       )}
 
@@ -761,7 +825,7 @@ const PermittedSocialIcons: React.FC<{
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Open LinkedIn profile in new tab"
-          className={`group inline-flex items-center justify-center rounded-xl border border-[#263247] bg-[#121826]/90 text-[#94A3B8] hover:text-[#F1F5F9] hover:border-[#5B8CFF]/60 hover:bg-[#192235] transition-all duration-200 hover:-translate-y-0.5 shadow-sm ${btnPadding}`}
+          className={`group inline-flex items-center justify-center rounded-xl border border-slate-200 dark:border-[#263247] bg-white dark:bg-[#121826]/90 text-slate-600 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-[#F1F5F9] hover:border-[#5B8CFF]/60 hover:bg-slate-100 dark:hover:bg-[#192235] transition-all duration-200 hover:-translate-y-0.5 shadow-sm ${btnPadding}`}
         >
           <svg
             className={`${iconDim} fill-current text-[#5B8CFF] transition-transform duration-200 group-hover:scale-110`}
@@ -770,7 +834,9 @@ const PermittedSocialIcons: React.FC<{
           >
             <path d="M19 3A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3H19M18.5 18.5V13.2A3.26 3.26 0 0 0 15.24 9.94C14.39 9.94 13.4 10.46 12.92 11.24V10.13H10.13V18.5H12.92V13.57C12.92 12.8 13.54 12.17 14.31 12.17A1.4 1.4 0 0 1 15.71 13.57V18.5H18.5M6.88 8.56A1.68 1.68 0 0 0 8.56 6.88C8.56 5.95 7.81 5.19 6.88 5.19A1.69 1.69 0 0 0 5.19 6.88C5.19 7.81 5.95 8.56 6.88 8.56M8.27 18.5V10.13H5.5V18.5H8.27Z" />
           </svg>
-          {showLabels && <span className="text-xs font-medium text-[#F1F5F9]">LinkedIn</span>}
+          {showLabels && (
+            <span className="text-xs font-medium text-slate-900 dark:text-[#F1F5F9]">LinkedIn</span>
+          )}
         </a>
       )}
 
@@ -780,10 +846,10 @@ const PermittedSocialIcons: React.FC<{
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Open GitHub profile in new tab"
-          className={`group inline-flex items-center justify-center rounded-xl border border-[#263247] bg-[#121826]/90 text-[#94A3B8] hover:text-[#F1F5F9] hover:border-[#8B7CFF]/60 hover:bg-[#192235] transition-all duration-200 hover:-translate-y-0.5 shadow-sm ${btnPadding}`}
+          className={`group inline-flex items-center justify-center rounded-xl border border-slate-200 dark:border-[#263247] bg-white dark:bg-[#121826]/90 text-slate-600 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-[#F1F5F9] hover:border-[#8B7CFF]/60 hover:bg-slate-100 dark:hover:bg-[#192235] transition-all duration-200 hover:-translate-y-0.5 shadow-sm ${btnPadding}`}
         >
           <svg
-            className={`${iconDim} fill-current text-[#F1F5F9] transition-transform duration-200 group-hover:scale-110`}
+            className={`${iconDim} fill-current text-slate-900 dark:text-[#F1F5F9] transition-transform duration-200 group-hover:scale-110`}
             viewBox="0 0 24 24"
             aria-hidden="true"
           >
@@ -793,7 +859,9 @@ const PermittedSocialIcons: React.FC<{
               d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
             />
           </svg>
-          {showLabels && <span className="text-xs font-medium text-[#F1F5F9]">GitHub</span>}
+          {showLabels && (
+            <span className="text-xs font-medium text-slate-900 dark:text-[#F1F5F9]">GitHub</span>
+          )}
         </a>
       )}
     </div>
@@ -808,8 +876,10 @@ const ProfileArchitectureIllustration: React.FC<{
   name: string;
   profileImage?: string;
   dataVersion?: string;
-}> = ({ name, profileImage, dataVersion }) => {
+  theme: ThemeMode;
+}> = ({ name, profileImage, dataVersion, theme }) => {
   const [imgFailed, setImgFailed] = useState(false);
+  const svgUid = useId().replace(/:/g, '');
 
   useEffect(() => {
     setImgFailed(false);
@@ -820,34 +890,39 @@ const ProfileArchitectureIllustration: React.FC<{
     : '';
   const showRealPhoto = Boolean(resolvedPhotoUrl) && !imgFailed;
 
+  const isLight = theme === 'light';
+  const nodeGradId = `node-grad-${svgUid}`;
+  const coreGlowId = `core-glow-${svgUid}`;
+  const microGridId = `micro-grid-${svgUid}`;
+
   return (
     <div className="relative w-full max-w-[380px] mx-auto select-none">
       <div className="absolute -inset-3 rounded-3xl bg-gradient-to-tr from-[#5B8CFF]/20 via-[#8B7CFF]/15 to-transparent blur-2xl pointer-events-none" />
-      <div className="relative rounded-2xl border border-[#263247] bg-[#121826]/90 backdrop-blur-xl p-5 shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-[#263247]">
+      <div className="relative rounded-2xl border border-slate-200 dark:border-[#263247] bg-white/95 dark:bg-[#121826]/90 backdrop-blur-xl p-5 shadow-2xl overflow-hidden">
+        <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-slate-200 dark:border-[#263247]">
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-[#5B8CFF]" />
             <span className="w-2.5 h-2.5 rounded-full bg-[#8B7CFF]" />
-            <span className="w-2.5 h-2.5 rounded-full bg-[#263247]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-slate-300 dark:bg-[#263247]" />
           </div>
-          <span className="font-mono text-[11px] text-[#94A3B8] tracking-wider uppercase">
+          <span className="font-mono text-[11px] text-slate-600 dark:text-[#94A3B8] tracking-wider uppercase">
             prod-eks-ap-south-1
           </span>
         </div>
 
         {showRealPhoto ? (
-          <div className="relative rounded-xl bg-gradient-to-br from-[#192235] via-[#121826] to-[#080B12] border border-[#263247]/80 overflow-hidden aspect-[4/3]">
+          <div className="relative rounded-xl bg-gradient-to-br from-slate-100 via-white to-slate-200 dark:from-[#192235] dark:via-[#121826] dark:to-[#080B12] border border-slate-200/80 dark:border-[#263247]/80 overflow-hidden aspect-[4/3]">
             <img
               src={resolvedPhotoUrl}
               alt={`${name} — Profile Photograph`}
               onError={() => setImgFailed(true)}
               className="w-full h-full object-cover object-top"
             />
-            <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-[#080B12]/95 via-[#080B12]/60 to-transparent flex items-center justify-between">
-              <span className="font-mono text-[10px] text-[#F1F5F9] px-2.5 py-1 rounded-md bg-[#121826]/90 border border-[#263247]">
+            <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-slate-950/90 via-slate-950/55 to-transparent flex items-center justify-between">
+              <span className="font-mono text-[10px] text-white px-2.5 py-1 rounded-md bg-slate-900/90 border border-slate-700">
                 {name}
               </span>
-              <span className="font-mono text-[10px] text-emerald-400 px-2 py-1 rounded-md bg-[#121826]/90 border border-[#263247]">
+              <span className="font-mono text-[10px] text-emerald-300 px-2 py-1 rounded-md bg-slate-900/90 border border-slate-700">
                 99.99% SLA
               </span>
             </div>
@@ -855,51 +930,92 @@ const ProfileArchitectureIllustration: React.FC<{
         ) : (
           <svg
             viewBox="0 0 340 245"
-            className="w-full h-auto rounded-xl bg-[#080B12] border border-[#263247]/80"
+            className="w-full h-auto rounded-xl bg-slate-50 dark:bg-[#080B12] border border-slate-200 dark:border-[#263247]/80"
             role="img"
             aria-label={`${name} Cloud & SRE Infrastructure Avatar`}
           >
             <defs>
-              <linearGradient id="nodeGrad" x1="0" y1="0" x2="1" y2="1">
+              <linearGradient id={nodeGradId} x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stopColor="#5B8CFF" />
                 <stop offset="100%" stopColor="#8B7CFF" />
               </linearGradient>
-              <radialGradient id="coreGlow" cx="50%" cy="45%" r="50%">
-                <stop offset="0%" stopColor="#5B8CFF" stopOpacity="0.32" />
-                <stop offset="100%" stopColor="#080B12" stopOpacity="0" />
+              <radialGradient id={coreGlowId} cx="50%" cy="45%" r="50%">
+                <stop offset="0%" stopColor="#5B8CFF" stopOpacity={isLight ? '0.18' : '0.32'} />
+                <stop offset="100%" stopColor={isLight ? '#F8FAFC' : '#080B12'} stopOpacity="0" />
               </radialGradient>
-              <pattern id="microGrid" width="20" height="20" patternUnits="userSpaceOnUse">
-                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#192235" strokeWidth="0.8" />
+              <pattern id={microGridId} width="20" height="20" patternUnits="userSpaceOnUse">
+                <path
+                  d="M 20 0 L 0 0 0 20"
+                  fill="none"
+                  stroke={isLight ? '#E2E8F0' : '#192235'}
+                  strokeWidth="0.8"
+                />
               </pattern>
             </defs>
 
-            <rect width="340" height="245" fill="url(#microGrid)" />
-            <circle cx="170" cy="112" r="95" fill="url(#coreGlow)" />
-            <circle cx="170" cy="112" r="82" fill="none" stroke="#263247" strokeDasharray="4 4" strokeWidth="1.2" />
+            <rect width="340" height="245" fill={`url(#${microGridId})`} />
+            <circle cx="170" cy="112" r="95" fill={`url(#${coreGlowId})`} />
+            <circle
+              cx="170"
+              cy="112"
+              r="82"
+              fill="none"
+              stroke={isLight ? '#CBD5E1' : '#263247'}
+              strokeDasharray="4 4"
+              strokeWidth="1.2"
+            />
             <circle cx="170" cy="112" r="58" fill="none" stroke="#5B8CFF" strokeOpacity="0.35" strokeWidth="1" />
-            <circle cx="170" cy="112" r="44" fill="#121826" stroke="url(#nodeGrad)" strokeWidth="2" />
-            <circle cx="170" cy="97" r="14" fill="#192235" stroke="#5B8CFF" strokeWidth="1.6" />
+            <circle
+              cx="170"
+              cy="112"
+              r="44"
+              fill={isLight ? '#FFFFFF' : '#121826'}
+              stroke={`url(#${nodeGradId})`}
+              strokeWidth="2"
+            />
+            <circle
+              cx="170"
+              cy="97"
+              r="14"
+              fill={isLight ? '#EFF6FF' : '#192235'}
+              stroke="#5B8CFF"
+              strokeWidth="1.6"
+            />
             <path
               d="M 143 139 C 145 121, 195 121, 197 139"
-              fill="#192235"
+              fill={isLight ? '#F5F3FF' : '#192235'}
               stroke="#8B7CFF"
               strokeWidth="1.6"
               strokeLinecap="round"
             />
-            <rect x="24" y="208" width="292" height="22" rx="6" fill="#121826" stroke="#263247" />
-            <circle cx="38" cy="219" r="3.5" fill="#34D399" />
-            <text x="48" y="222" fill="#94A3B8" fontSize="9" fontFamily="monospace">
+            <rect
+              x="24"
+              y="208"
+              width="292"
+              height="22"
+              rx="6"
+              fill={isLight ? '#FFFFFF' : '#121826'}
+              stroke={isLight ? '#CBD5E1' : '#263247'}
+            />
+            <circle cx="38" cy="219" r="3.5" fill={isLight ? '#059669' : '#34D399'} />
+            <text
+              x="48"
+              y="222"
+              fill={isLight ? '#475569' : '#94A3B8'}
+              fontSize="9"
+              fontFamily="monospace"
+            >
               SLO STATUS: HEALTHY · 0 ACTIVE P1 INCIDENTS
             </text>
           </svg>
         )}
 
         <div className="mt-4 flex items-center justify-between text-xs">
-          <span className="font-mono text-[#94A3B8] truncate max-w-[230px]">
+          <span className="font-mono text-slate-600 dark:text-[#94A3B8] truncate max-w-[230px]">
             ASSET: {profileImage || '/assets/profile/profile.webp'}
           </span>
-          <span className="inline-flex items-center gap-1.5 text-emerald-400 font-medium shrink-0">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+          <span className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-medium shrink-0">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
             Verified Build
           </span>
         </div>
@@ -908,20 +1024,31 @@ const ProfileArchitectureIllustration: React.FC<{
   );
 };
 
-const ProjectArchitectureThumbnail: React.FC<{ variant: string; title: string }> = ({
-  variant,
-  title
-}) => {
+const ProjectArchitectureThumbnail: React.FC<{
+  variant: string;
+  title: string;
+  theme: ThemeMode;
+}> = ({ variant, title, theme }) => {
+  const svgUid = useId().replace(/:/g, '');
   const palettes: Record<string, { primary: string; secondary: string; badge: string }> = {
     aegis: { primary: '#5B8CFF', secondary: '#8B7CFF', badge: 'SELF-HEALING K8S' },
     terragrid: { primary: '#8B7CFF', secondary: '#5B8CFF', badge: 'MULTI-AZ IAC' },
-    pulseslo: { primary: '#5B8CFF', secondary: '#38BDF8', badge: 'BURN-RATE SLO' }
+    pulseslo: { primary: '#5B8CFF', secondary: '#0284C7', badge: 'BURN-RATE SLO' }
   };
 
-  const theme = palettes[variant] || palettes.aegis;
+  const paletteTheme = palettes[variant] || palettes.aegis;
+  const isLight = theme === 'light';
+  const gridId = `proj-grid-${variant}-${svgUid}`;
+  const gradId = `proj-grad-${variant}-${svgUid}`;
+
+  const boxFill = isLight ? '#FFFFFF' : '#121826';
+  const subBoxFill = isLight ? '#F1F5F9' : '#192235';
+  const strokeMuted = isLight ? '#CBD5E1' : '#263247';
+  const textPrimary = isLight ? '#0F172A' : '#F1F5F9';
+  const textSecondary = isLight ? '#475569' : '#94A3B8';
 
   return (
-    <div className="relative w-full aspect-[16/9] bg-[#080B12] border-b border-[#263247] overflow-hidden">
+    <div className="relative w-full aspect-[16/9] bg-slate-50 dark:bg-[#080B12] border-b border-slate-200 dark:border-[#263247] overflow-hidden">
       <svg
         viewBox="0 0 400 225"
         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -929,54 +1056,67 @@ const ProjectArchitectureThumbnail: React.FC<{ variant: string; title: string }>
         aria-label={`${title} architecture diagram`}
       >
         <defs>
-          <pattern id={`grid-${variant}`} width="24" height="24" patternUnits="userSpaceOnUse">
-            <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#192235" strokeWidth="1" />
+          <pattern id={gridId} width="24" height="24" patternUnits="userSpaceOnUse">
+            <path
+              d="M 24 0 L 0 0 0 24"
+              fill="none"
+              stroke={isLight ? '#E2E8F0' : '#192235'}
+              strokeWidth="1"
+            />
           </pattern>
-          <linearGradient id={`grad-${variant}`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor={theme.primary} stopOpacity="0.28" />
-            <stop offset="100%" stopColor={theme.secondary} stopOpacity="0.06" />
+          <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor={paletteTheme.primary} stopOpacity={isLight ? '0.14' : '0.28'} />
+            <stop offset="100%" stopColor={paletteTheme.secondary} stopOpacity={isLight ? '0.03' : '0.06'} />
           </linearGradient>
         </defs>
 
-        <rect width="400" height="225" fill={`url(#grid-${variant})`} />
-        <rect width="400" height="225" fill={`url(#grad-${variant})`} />
+        <rect width="400" height="225" fill={`url(#${gridId})`} />
+        <rect width="400" height="225" fill={`url(#${gradId})`} />
 
-        <g stroke="#263247" strokeWidth="1.5" fill="none">
+        <g stroke={strokeMuted} strokeWidth="1.5" fill="none">
           <path d="M 85 112 L 165 72 L 245 112 L 320 82" />
           <path d="M 85 112 L 165 152 L 245 112 L 320 144" />
         </g>
 
-        <rect x="35" y="92" width="64" height="40" rx="8" fill="#121826" stroke={theme.primary} strokeWidth="1.5" />
-        <text x="67" y="116" textAnchor="middle" fill="#F1F5F9" fontSize="10" fontFamily="monospace">
+        <rect x="35" y="92" width="64" height="40" rx="8" fill={boxFill} stroke={paletteTheme.primary} strokeWidth="1.5" />
+        <text x="67" y="116" textAnchor="middle" fill={textPrimary} fontSize="10" fontFamily="monospace">
           INGRESS
         </text>
 
-        <rect x="135" y="50" width="72" height="40" rx="8" fill="#121826" stroke="#263247" strokeWidth="1.5" />
-        <text x="171" y="74" textAnchor="middle" fill="#94A3B8" fontSize="10" fontFamily="monospace">
+        <rect x="135" y="50" width="72" height="40" rx="8" fill={boxFill} stroke={strokeMuted} strokeWidth="1.5" />
+        <text x="171" y="74" textAnchor="middle" fill={textSecondary} fontSize="10" fontFamily="monospace">
           CONTROL
         </text>
 
-        <rect x="135" y="134" width="72" height="40" rx="8" fill="#121826" stroke="#263247" strokeWidth="1.5" />
-        <text x="171" y="158" textAnchor="middle" fill="#94A3B8" fontSize="10" fontFamily="monospace">
+        <rect x="135" y="134" width="72" height="40" rx="8" fill={boxFill} stroke={strokeMuted} strokeWidth="1.5" />
+        <text x="171" y="158" textAnchor="middle" fill={textSecondary} fontSize="10" fontFamily="monospace">
           WORKERS
         </text>
 
-        <circle cx="245" cy="112" r="24" fill="#192235" stroke={theme.secondary} strokeWidth="2" />
-        <circle cx="245" cy="112" r="8" fill={theme.primary} />
+        <circle cx="245" cy="112" r="24" fill={subBoxFill} stroke={paletteTheme.secondary} strokeWidth="2" />
+        <circle cx="245" cy="112" r="8" fill={paletteTheme.primary} />
 
-        <rect x="304" y="64" width="62" height="32" rx="7" fill="#121826" stroke="#263247" />
-        <text x="335" y="84" textAnchor="middle" fill="#F1F5F9" fontSize="9.5" fontFamily="monospace">
+        <rect x="304" y="64" width="62" height="32" rx="7" fill={boxFill} stroke={strokeMuted} />
+        <text x="335" y="84" textAnchor="middle" fill={textPrimary} fontSize="9.5" fontFamily="monospace">
           METRICS
         </text>
 
-        <rect x="304" y="128" width="62" height="32" rx="7" fill="#121826" stroke="#263247" />
-        <text x="335" y="148" textAnchor="middle" fill="#F1F5F9" fontSize="9.5" fontFamily="monospace">
+        <rect x="304" y="128" width="62" height="32" rx="7" fill={boxFill} stroke={strokeMuted} />
+        <text x="335" y="148" textAnchor="middle" fill={textPrimary} fontSize="9.5" fontFamily="monospace">
           STATE
         </text>
 
-        <rect x="16" y="14" width="136" height="22" rx="6" fill="#121826" stroke="#263247" />
-        <text x="84" y="28" textAnchor="middle" fill={theme.primary} fontSize="9.5" fontFamily="monospace" fontWeight="bold">
-          {theme.badge}
+        <rect x="16" y="14" width="136" height="22" rx="6" fill={boxFill} stroke={strokeMuted} />
+        <text
+          x="84"
+          y="28"
+          textAnchor="middle"
+          fill={isLight ? '#2563EB' : paletteTheme.primary}
+          fontSize="9.5"
+          fontFamily="monospace"
+          fontWeight="bold"
+        >
+          {paletteTheme.badge}
         </text>
       </svg>
     </div>
@@ -1186,55 +1326,60 @@ const CmsArchitectureModal: React.FC<{
   if (!isOpen) return null;
 
   const copyText = (key: string, text: string) => {
-    navigator.clipboard.writeText(text);
+    navigator.clipboard?.writeText(text);
     setCopiedKey(key);
     setTimeout(() => setCopiedKey(null), 2000);
   };
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#080B12]/85 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 dark:bg-[#080B12]/85 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-labelledby="cms-blueprint-title"
     >
-      <div className="relative w-full max-w-4xl max-h-[88vh] flex flex-col rounded-2xl border border-[#263247] bg-[#0D111B] shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#263247] bg-[#121826]">
+      <div className="relative w-full max-w-4xl max-h-[88vh] flex flex-col rounded-2xl border border-slate-200 dark:border-[#263247] bg-white dark:bg-[#0D111B] shadow-2xl overflow-hidden">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-[#263247] bg-slate-50 dark:bg-[#121826]">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-xl bg-[#5B8CFF]/15 border border-[#5B8CFF]/30 text-[#5B8CFF]">
               <GitBranch className="w-5 h-5" />
             </div>
             <div>
-              <h3 id="cms-blueprint-title" className="text-base sm:text-lg font-semibold text-[#F1F5F9]">
+              <h3
+                id="cms-blueprint-title"
+                className="text-base sm:text-lg font-semibold text-slate-900 dark:text-[#F1F5F9]"
+              >
                 Pages CMS (.pages.yml) & Static JSON Architecture
               </h3>
-              <p className="text-xs text-[#94A3B8]">
+              <p className="text-xs text-slate-600 dark:text-[#94A3B8]">
                 Commits directly to public/data/*.json, public/assets/*, and public/documents/*
               </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
             aria-label="Close CMS Blueprint Modal"
-            className="p-2 rounded-xl border border-[#263247] text-[#94A3B8] hover:text-[#F1F5F9] hover:bg-[#192235] transition-colors"
+            className="p-2 rounded-xl border border-slate-200 dark:border-[#263247] text-slate-600 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-[#F1F5F9] hover:bg-slate-100 dark:hover:bg-[#192235] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 px-6 py-3 border-b border-[#263247] bg-[#0D111B]">
+        <div className="flex flex-wrap items-center gap-2 px-6 py-3 border-b border-slate-200 dark:border-[#263247] bg-white dark:bg-[#0D111B]">
           {[
             { id: 'workflow', label: '1. GitOps Workflow' },
             { id: 'pages-yml', label: '2. .pages.yml Schema' },
             { id: 'json', label: '3. Active JSON State' }
           ].map((tab) => (
             <button
+              type="button"
               key={tab.id}
               onClick={() => setActiveTab(tab.id as typeof activeTab)}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                 activeTab === tab.id
-                  ? 'bg-[#5B8CFF] text-[#080B12] font-semibold shadow-sm'
-                  : 'bg-[#121826] text-[#94A3B8] hover:text-[#F1F5F9] border border-[#263247]'
+                  ? 'bg-[#5B8CFF] text-white dark:text-[#080B12] font-semibold shadow-sm'
+                  : 'bg-slate-100 dark:bg-[#121826] text-slate-600 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-[#F1F5F9] border border-slate-200 dark:border-[#263247]'
               }`}
             >
               {tab.label}
@@ -1242,35 +1387,37 @@ const CmsArchitectureModal: React.FC<{
           ))}
         </div>
 
-        <div className="p-6 overflow-y-auto space-y-5 text-sm text-[#94A3B8]">
+        <div className="p-6 overflow-y-auto space-y-5 text-sm text-slate-600 dark:text-[#94A3B8]">
           {activeTab === 'workflow' && (
             <div className="space-y-4">
-              <div className="p-4 rounded-xl border border-[#5B8CFF]/30 bg-[#5B8CFF]/10 text-[#F1F5F9] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="p-4 rounded-xl border border-[#5B8CFF]/30 bg-[#5B8CFF]/10 text-slate-900 dark:text-[#F1F5F9] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 font-semibold text-sm">
                     <Lock className="w-4 h-4 text-[#5B8CFF]" />
                     GitHub-Backed Pages CMS Dashboard
                   </div>
-                  <p className="text-xs text-[#94A3B8]">
-                    Edits made in Pages CMS commit straight to <code className="text-[#F1F5F9]">main</code> and trigger GitHub Actions to rebuild and publish your static site.
+                  <p className="text-xs text-slate-600 dark:text-[#94A3B8]">
+                    Edits made in Pages CMS commit straight to{' '}
+                    <code className="text-slate-900 dark:text-[#F1F5F9]">main</code> and trigger GitHub Actions to rebuild and publish your static site.
                   </p>
                 </div>
                 <a
                   href={bundle.settings.cmsDashboardUrl || 'https://app.pagescms.org'}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#5B8CFF] hover:bg-[#4A7DF2] text-[#080B12] font-semibold text-xs transition-colors"
+                  className="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#5B8CFF] hover:bg-[#4A7DF2] text-white dark:text-[#080B12] font-semibold text-xs transition-colors"
                 >
                   Open Pages CMS
                   <ArrowUpRight className="w-4 h-4" />
                 </a>
               </div>
 
-              <div className="p-4 rounded-xl border border-[#263247] bg-[#121826] flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-[#263247] bg-slate-50 dark:bg-[#121826] flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span>
-                  Active Data Source: <strong className="font-mono text-[#F1F5F9]">{sourceMode}</strong>
+                  Active Data Source:{' '}
+                  <strong className="font-mono text-slate-900 dark:text-[#F1F5F9]">{sourceMode}</strong>
                 </span>
-                <span className="font-mono text-[#8B7CFF]">
+                <span className="font-mono text-[#7C3AED] dark:text-[#8B7CFF]">
                   dataVersion: {bundle.settings.dataVersion}
                 </span>
               </div>
@@ -1280,16 +1427,21 @@ const CmsArchitectureModal: React.FC<{
           {activeTab === 'pages-yml' && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-xs text-[#F1F5F9]">.pages.yml</span>
+                <span className="font-mono text-xs text-slate-900 dark:text-[#F1F5F9]">.pages.yml</span>
                 <button
+                  type="button"
                   onClick={() => copyText('pages', PAGES_CMS_YAML)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#263247] bg-[#121826] text-xs text-[#F1F5F9] hover:border-[#5B8CFF]"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-[#263247] bg-slate-100 dark:bg-[#121826] text-xs text-slate-900 dark:text-[#F1F5F9] hover:border-[#5B8CFF] cursor-pointer"
                 >
-                  {copiedKey === 'pages' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copiedKey === 'pages' ? (
+                    <Check className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
                   {copiedKey === 'pages' ? 'Copied' : 'Copy YAML'}
                 </button>
               </div>
-              <pre className="p-4 rounded-xl border border-[#263247] bg-[#080B12] font-mono text-xs text-[#F1F5F9] overflow-x-auto leading-relaxed">
+              <pre className="p-4 rounded-xl border border-slate-200 dark:border-[#263247] bg-slate-50 dark:bg-[#080B12] font-mono text-xs text-slate-900 dark:text-[#F1F5F9] overflow-x-auto leading-relaxed">
                 {PAGES_CMS_YAML}
               </pre>
             </div>
@@ -1298,16 +1450,23 @@ const CmsArchitectureModal: React.FC<{
           {activeTab === 'json' && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-xs text-[#F1F5F9]">Hydrated Portfolio Data</span>
+                <span className="font-mono text-xs text-slate-900 dark:text-[#F1F5F9]">
+                  Hydrated Portfolio Data
+                </span>
                 <button
+                  type="button"
                   onClick={() => copyText('json', JSON.stringify(bundle, null, 2))}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#263247] bg-[#121826] text-xs text-[#F1F5F9] hover:border-[#5B8CFF]"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-[#263247] bg-slate-100 dark:bg-[#121826] text-xs text-slate-900 dark:text-[#F1F5F9] hover:border-[#5B8CFF] cursor-pointer"
                 >
-                  {copiedKey === 'json' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copiedKey === 'json' ? (
+                    <Check className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
                   {copiedKey === 'json' ? 'Copied' : 'Copy JSON'}
                 </button>
               </div>
-              <pre className="p-4 rounded-xl border border-[#263247] bg-[#080B12] font-mono text-xs text-[#F1F5F9] overflow-x-auto max-h-96 leading-relaxed">
+              <pre className="p-4 rounded-xl border border-slate-200 dark:border-[#263247] bg-slate-50 dark:bg-[#080B12] font-mono text-xs text-slate-900 dark:text-[#F1F5F9] overflow-x-auto max-h-96 leading-relaxed">
                 {JSON.stringify(bundle, null, 2)}
               </pre>
             </div>
@@ -1325,27 +1484,33 @@ const CmsArchitectureModal: React.FC<{
 const ProjectDetailsModal: React.FC<{
   project: ProjectItem | null;
   onClose: () => void;
-}> = ({ project, onClose }) => {
+  theme: ThemeMode;
+}> = ({ project, onClose, theme }) => {
   if (!project) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#080B12]/85 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 dark:bg-[#080B12]/85 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-labelledby="project-modal-title"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl border border-[#263247] bg-[#0D111B] shadow-2xl overflow-hidden"
+        className="relative w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl border border-slate-200 dark:border-[#263247] bg-white dark:bg-[#0D111B] shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="relative">
-          <ProjectArchitectureThumbnail variant={project.thumbnail} title={project.title} />
+          <ProjectArchitectureThumbnail
+            variant={project.thumbnail}
+            title={project.title}
+            theme={theme}
+          />
           <button
+            type="button"
             onClick={onClose}
             aria-label="Close project details"
-            className="absolute top-4 right-4 p-2 rounded-xl border border-[#263247] bg-[#080B12]/90 text-[#F1F5F9] hover:bg-[#192235] transition-colors"
+            className="absolute top-4 right-4 p-2 rounded-xl border border-slate-200 dark:border-[#263247] bg-white/95 dark:bg-[#080B12]/90 text-slate-900 dark:text-[#F1F5F9] hover:bg-slate-100 dark:hover:bg-[#192235] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -1353,11 +1518,11 @@ const ProjectDetailsModal: React.FC<{
 
         <div className="p-6 sm:p-8 overflow-y-auto space-y-6">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="px-3 py-1 rounded-full text-xs font-mono bg-[#5B8CFF]/15 text-[#5B8CFF] border border-[#5B8CFF]/30">
+            <span className="px-3 py-1 rounded-full text-xs font-mono bg-[#5B8CFF]/15 text-[#2563EB] dark:text-[#5B8CFF] border border-[#5B8CFF]/30">
               {project.category}
             </span>
             {project.featured && (
-              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-mono bg-[#8B7CFF]/15 text-[#8B7CFF] border border-[#8B7CFF]/30">
+              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-mono bg-[#8B7CFF]/15 text-[#6D28D9] dark:text-[#8B7CFF] border border-[#8B7CFF]/30">
                 <Sparkles className="w-3 h-3" />
                 Featured Architecture
               </span>
@@ -1365,21 +1530,27 @@ const ProjectDetailsModal: React.FC<{
           </div>
 
           <div>
-            <h3 id="project-modal-title" className="text-xl sm:text-2xl font-bold text-[#F1F5F9]">
+            <h3
+              id="project-modal-title"
+              className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-[#F1F5F9]"
+            >
               {project.title}
             </h3>
-            <p className="mt-3 text-sm sm:text-base text-[#94A3B8] leading-relaxed">
+            <p className="mt-3 text-sm sm:text-base text-slate-600 dark:text-[#94A3B8] leading-relaxed">
               {project.detailedDescription}
             </p>
           </div>
 
           <div>
-            <h4 className="text-xs font-mono uppercase tracking-wider text-[#F1F5F9] mb-3">
+            <h4 className="text-xs font-mono uppercase tracking-wider text-slate-900 dark:text-[#F1F5F9] mb-3">
               Key Engineering Capabilities
             </h4>
             <ul className="space-y-2.5">
               {project.keyFeatures.map((feat, idx) => (
-                <li key={idx} className="flex items-start gap-2.5 text-sm text-[#94A3B8]">
+                <li
+                  key={idx}
+                  className="flex items-start gap-2.5 text-sm text-slate-600 dark:text-[#94A3B8]"
+                >
                   <CheckCircle2 className="w-4 h-4 text-[#5B8CFF] shrink-0 mt-0.5" />
                   <span>{feat}</span>
                 </li>
@@ -1388,14 +1559,14 @@ const ProjectDetailsModal: React.FC<{
           </div>
 
           <div>
-            <h4 className="text-xs font-mono uppercase tracking-wider text-[#F1F5F9] mb-3">
+            <h4 className="text-xs font-mono uppercase tracking-wider text-slate-900 dark:text-[#F1F5F9] mb-3">
               Technology Stack
             </h4>
             <div className="flex flex-wrap gap-2">
               {project.technologies.map((tech) => (
                 <span
                   key={tech}
-                  className="px-3 py-1 rounded-lg text-xs font-mono bg-[#121826] text-[#F1F5F9] border border-[#263247]"
+                  className="px-3 py-1 rounded-lg text-xs font-mono bg-slate-100 dark:bg-[#121826] text-slate-900 dark:text-[#F1F5F9] border border-slate-200 dark:border-[#263247]"
                 >
                   {tech}
                 </span>
@@ -1403,13 +1574,13 @@ const ProjectDetailsModal: React.FC<{
             </div>
           </div>
 
-          <div className="pt-4 border-t border-[#263247] flex flex-wrap items-center gap-3">
+          <div className="pt-4 border-t border-slate-200 dark:border-[#263247] flex flex-wrap items-center gap-3">
             {project.githubUrl && (
               <a
                 href={project.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#192235] hover:bg-[#232F47] text-[#F1F5F9] border border-[#263247] text-sm font-medium transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#192235] dark:hover:bg-[#232F47] text-slate-900 dark:text-[#F1F5F9] border border-slate-200 dark:border-[#263247] text-sm font-medium transition-colors"
               >
                 <span>Source Repository</span>
               </a>
@@ -1419,7 +1590,7 @@ const ProjectDetailsModal: React.FC<{
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#5B8CFF] hover:bg-[#4A7DF2] text-[#080B12] text-sm font-semibold transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#5B8CFF] hover:bg-[#4A7DF2] text-white dark:text-[#080B12] text-sm font-semibold transition-colors"
               >
                 <span>Live Demo</span>
                 <ExternalLink className="w-4 h-4" />
@@ -1437,7 +1608,7 @@ const ProjectDetailsModal: React.FC<{
 // ============================================================================
 
 const renderSkillIcon = (iconKey: string) => {
-  const props = { className: 'w-4 h-4 text-[#5B8CFF]' };
+  const props = { className: 'w-4 h-4 text-[#2563EB] dark:text-[#5B8CFF]' };
   switch (iconKey) {
     case 'cloud':
       return <Cloud {...props} />;
@@ -1471,6 +1642,7 @@ const renderSkillIcon = (iconKey: string) => {
 // ============================================================================
 
 export function App() {
+  const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
   const [bundle, setBundle] = useState<PortfolioBundle>(() =>
     normalizePortfolioData(EMPTY_PORTFOLIO_BUNDLE)
   );
@@ -1502,6 +1674,26 @@ export function App() {
     setTimeout(() => {
       setToastMessage((prev) => (prev === msg ? null : prev));
     }, 3400);
+  };
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle('dark', theme === 'dark');
+    root.classList.toggle('light', theme === 'light');
+    root.setAttribute('data-theme', theme);
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage write errors
+    }
+  }, [theme]);
+
+  const handleToggleTheme = () => {
+    setTheme((prev) => {
+      const next: ThemeMode = prev === 'dark' ? 'light' : 'dark';
+      triggerToast(`Switched to ${next} theme`);
+      return next;
+    });
   };
 
   useEffect(() => {
@@ -1568,14 +1760,18 @@ export function App() {
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (prefersReducedMotion) {
-      setTypedText(currentFullRole);
+      if (typedText !== currentFullRole) {
+        setTypedText(currentFullRole);
+      }
       return;
     }
 
+    let pauseTimer: ReturnType<typeof setTimeout> | null = null;
     const speed = isDeleting ? 34 : 62;
+
     const timer = setTimeout(() => {
       if (!isDeleting && typedText === currentFullRole) {
-        setTimeout(() => setIsDeleting(true), 1700);
+        pauseTimer = setTimeout(() => setIsDeleting(true), 1700);
       } else if (isDeleting && typedText === '') {
         setIsDeleting(false);
         setRoleIndex((prev) => (prev + 1) % roles.length);
@@ -1588,7 +1784,10 @@ export function App() {
       }
     }, speed);
 
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      if (pauseTimer) clearTimeout(pauseTimer);
+    };
   }, [typedText, isDeleting, roleIndex, bundle.profile.rotatingRoles]);
 
   const skillCategories = useMemo(() => {
@@ -1647,7 +1846,7 @@ export function App() {
 
   const handleCopyEmail = () => {
     if (!bundle.socialLinks.email) return;
-    navigator.clipboard.writeText(bundle.socialLinks.email);
+    navigator.clipboard?.writeText(bundle.socialLinks.email);
     setCopiedEmail(true);
     triggerToast(`Copied ${bundle.socialLinks.email}`);
     setTimeout(() => setCopiedEmail(false), 2200);
@@ -1664,13 +1863,15 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#080B12] text-[#F1F5F9] antialiased selection:bg-[#5B8CFF]/30 selection:text-[#F1F5F9] overflow-x-hidden">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#080B12] text-slate-900 dark:text-[#F1F5F9] antialiased selection:bg-[#5B8CFF]/25 selection:text-slate-900 dark:selection:text-[#F1F5F9] overflow-x-hidden transition-colors duration-200">
       <div className="fixed inset-0 pointer-events-none z-0" aria-hidden="true">
         <div
-          className="absolute inset-0 opacity-[0.18]"
+          className="absolute inset-0 opacity-[0.35] dark:opacity-[0.18]"
           style={{
             backgroundImage:
-              'linear-gradient(to right, #263247 1px, transparent 1px), linear-gradient(to bottom, #263247 1px, transparent 1px)',
+              theme === 'light'
+                ? 'linear-gradient(to right, #E2E8F0 1px, transparent 1px), linear-gradient(to bottom, #E2E8F0 1px, transparent 1px)'
+                : 'linear-gradient(to right, #263247 1px, transparent 1px), linear-gradient(to bottom, #263247 1px, transparent 1px)',
             backgroundSize: '64px 64px'
           }}
         />
@@ -1682,7 +1883,7 @@ export function App() {
       <header
         className={`fixed top-0 inset-x-0 z-40 transition-all duration-300 ${
           isScrolled
-            ? 'bg-[#080B12]/85 backdrop-blur-xl border-b border-[#263247] shadow-lg shadow-black/30'
+            ? 'bg-white/90 dark:bg-[#080B12]/85 backdrop-blur-xl border-b border-slate-200 dark:border-[#263247] shadow-lg shadow-slate-900/5 dark:shadow-black/30'
             : 'bg-transparent border-b border-transparent'
         }`}
       >
@@ -1702,7 +1903,7 @@ export function App() {
                 dataVersion={settings.dataVersion}
               />
               {settings.brandLogoText && (
-                <span className="font-mono font-semibold text-sm sm:text-base tracking-tight text-[#F1F5F9]">
+                <span className="font-mono font-semibold text-sm sm:text-base tracking-tight text-slate-900 dark:text-[#F1F5F9]">
                   {settings.brandLogoText}
                 </span>
               )}
@@ -1721,8 +1922,8 @@ export function App() {
                     }}
                     className={`px-3.5 py-2 rounded-xl text-xs font-medium transition-all duration-200 ${
                       isActive
-                        ? 'text-[#F1F5F9] bg-[#192235] border border-[#263247] shadow-sm'
-                        : 'text-[#94A3B8] hover:text-[#F1F5F9] hover:bg-[#121826]/70 border border-transparent'
+                        ? 'text-slate-900 dark:text-[#F1F5F9] bg-slate-200/80 dark:bg-[#192235] border border-slate-300 dark:border-[#263247] shadow-sm'
+                        : 'text-slate-600 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-[#F1F5F9] hover:bg-slate-100/80 dark:hover:bg-[#121826]/70 border border-transparent'
                     }`}
                   >
                     {item.label}
@@ -1731,20 +1932,24 @@ export function App() {
               })}
             </nav>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2 sm:gap-2.5">
+              <ThemeToggleButton theme={theme} onToggle={handleToggleTheme} compact />
+
               <button
+                type="button"
                 onClick={handleDownloadCv}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#5B8CFF] hover:bg-[#4A7DF2] text-[#080B12] font-semibold text-xs sm:text-sm transition-all duration-200 shadow-md shadow-[#5B8CFF]/20 hover:-translate-y-0.5 cursor-pointer"
+                className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl bg-[#5B8CFF] hover:bg-[#4A7DF2] text-white dark:text-[#080B12] font-semibold text-xs sm:text-sm transition-all duration-200 shadow-md shadow-[#5B8CFF]/20 hover:-translate-y-0.5 cursor-pointer"
               >
                 <Download className="w-4 h-4" />
                 <span>Download CV</span>
               </button>
 
               <button
+                type="button"
                 onClick={() => setMobileMenuOpen((prev) => !prev)}
                 aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
                 aria-expanded={mobileMenuOpen}
-                className="lg:hidden p-2.5 rounded-xl border border-[#263247] bg-[#121826] text-[#F1F5F9] hover:bg-[#192235] transition-colors"
+                className="lg:hidden p-2.5 rounded-xl border border-slate-200 dark:border-[#263247] bg-white dark:bg-[#121826] text-slate-900 dark:text-[#F1F5F9] hover:bg-slate-100 dark:hover:bg-[#192235] transition-colors cursor-pointer"
               >
                 {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
@@ -1753,7 +1958,7 @@ export function App() {
         </div>
 
         {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-[#263247] bg-[#0D111B]/95 backdrop-blur-xl px-4 pt-3 pb-6 space-y-2 shadow-2xl">
+          <div className="lg:hidden border-t border-slate-200 dark:border-[#263247] bg-white/95 dark:bg-[#0D111B]/95 backdrop-blur-xl px-4 pt-3 pb-6 space-y-2 shadow-2xl">
             {navigationItems.map((item) => {
               const isActive = activeSection === item.href.replace('#', '');
               return (
@@ -1766,25 +1971,29 @@ export function App() {
                   }}
                   className={`block px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
                     isActive
-                      ? 'bg-[#192235] text-[#F1F5F9] border border-[#263247]'
-                      : 'text-[#94A3B8] hover:text-[#F1F5F9] hover:bg-[#121826]'
+                      ? 'bg-slate-200/80 dark:bg-[#192235] text-slate-900 dark:text-[#F1F5F9] border border-slate-300 dark:border-[#263247]'
+                      : 'text-slate-600 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-[#F1F5F9] hover:bg-slate-100 dark:hover:bg-[#121826]'
                   }`}
                 >
                   {item.label}
                 </a>
               );
             })}
-            <div className="pt-3 border-t border-[#263247] flex items-center justify-between px-2">
+            <div className="pt-3 border-t border-slate-200 dark:border-[#263247] flex items-center justify-between gap-2 px-2">
               <PermittedSocialIcons socialLinks={socialLinks} size="sm" />
-              <button
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  setCmsModalOpen(true);
-                }}
-                className="text-xs font-mono text-[#5B8CFF] hover:underline"
-              >
-                Pages CMS Docs
-              </button>
+              <div className="flex items-center gap-3">
+                <ThemeToggleButton theme={theme} onToggle={handleToggleTheme} />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setCmsModalOpen(true);
+                  }}
+                  className="text-xs font-mono text-[#2563EB] dark:text-[#5B8CFF] hover:underline cursor-pointer"
+                >
+                  Pages CMS Docs
+                </button>
+              </div>
             </div>
           </div>
         )}
@@ -1797,69 +2006,72 @@ export function App() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
               <div className="lg:col-span-7 space-y-6">
                 {profile.availabilityStatus && (
-                  <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-[#263247] bg-[#121826]/90 backdrop-blur-md">
+                  <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-slate-200 dark:border-[#263247] bg-white/95 dark:bg-[#121826]/90 backdrop-blur-md shadow-sm">
                     <span className="relative flex h-2.5 w-2.5">
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                      <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400" />
+                      <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500 dark:bg-emerald-400" />
                     </span>
-                    <span className="text-xs font-medium text-[#F1F5F9]">
+                    <span className="text-xs font-medium text-slate-900 dark:text-[#F1F5F9]">
                       {profile.availabilityStatus}
                     </span>
                   </div>
                 )}
 
                 <div className="space-y-2.5">
-                  <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#F1F5F9] leading-[1.1]">
+                  <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-slate-900 dark:text-[#F1F5F9] leading-[1.1]">
                     {profile.name}
                   </h1>
-                  <p className="text-lg sm:text-xl font-medium text-[#94A3B8]">
+                  <p className="text-lg sm:text-xl font-medium text-slate-600 dark:text-[#94A3B8]">
                     {profile.designation}
                   </p>
                 </div>
 
-                  <div className="inline-flex items-center gap-2.5 h-10 px-4 rounded-xl border border-[#263247] bg-[#0D111B] font-mono text-xs sm:text-sm whitespace-nowrap">
-                    <span className="text-[#5B8CFF] leading-none">$ role --active</span>
-                    <span className="text-[#F1F5F9] font-semibold leading-none inline-flex items-center">
-                      <span>{typedText}</span>
-                      <span className="inline-block w-2 h-3.5 ml-1 bg-[#8B7CFF] animate-pulse" />
-                    </span>
-                  </div>
+                <div className="inline-flex items-center gap-2.5 h-10 px-4 rounded-xl border border-slate-200 dark:border-[#263247] bg-white dark:bg-[#0D111B] font-mono text-xs sm:text-sm whitespace-nowrap shadow-sm">
+                  <span className="text-[#2563EB] dark:text-[#5B8CFF] leading-none">$ role --active</span>
+                  <span className="text-slate-900 dark:text-[#F1F5F9] font-semibold leading-none inline-flex items-center">
+                    <span>{typedText}</span>
+                    <span className="inline-block w-2 h-3.5 ml-1 bg-[#7C3AED] dark:bg-[#8B7CFF] animate-pulse" />
+                  </span>
+                </div>
 
-                <p className="text-base sm:text-lg text-[#94A3B8] leading-relaxed max-w-2xl">
+                <p className="text-base sm:text-lg text-slate-600 dark:text-[#94A3B8] leading-relaxed max-w-2xl">
                   {profile.introduction}
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3.5 pt-1">
                   <button
+                    type="button"
                     onClick={() => scrollToSection('#projects')}
-                    className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#5B8CFF] to-[#747FFF] hover:opacity-95 text-[#080B12] font-semibold text-sm transition-all duration-200 shadow-lg shadow-[#5B8CFF]/20 hover:-translate-y-0.5 cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#5B8CFF] to-[#747FFF] hover:opacity-95 text-white dark:text-[#080B12] font-semibold text-sm transition-all duration-200 shadow-lg shadow-[#5B8CFF]/20 hover:-translate-y-0.5 cursor-pointer"
                   >
                     <span>View My Work</span>
                     <ArrowUpRight className="w-4 h-4" />
                   </button>
 
                   <button
+                    type="button"
                     onClick={handleDownloadCv}
-                    className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-[#263247] bg-[#121826] hover:bg-[#192235] hover:border-[#5B8CFF]/50 text-[#F1F5F9] font-semibold text-sm transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-slate-200 dark:border-[#263247] bg-white dark:bg-[#121826] hover:bg-slate-100 dark:hover:bg-[#192235] hover:border-[#5B8CFF]/50 text-slate-900 dark:text-[#F1F5F9] font-semibold text-sm transition-all duration-200 hover:-translate-y-0.5 shadow-sm cursor-pointer"
                   >
-                    <Download className="w-4 h-4 text-[#5B8CFF]" />
+                    <Download className="w-4 h-4 text-[#2563EB] dark:text-[#5B8CFF]" />
                     <span>Download CV</span>
                   </button>
 
                   <button
+                    type="button"
                     onClick={() => scrollToSection('#contact')}
-                    className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-[#263247] bg-[#0D111B] hover:bg-[#192235] text-[#F1F5F9] font-medium text-sm transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-slate-200 dark:border-[#263247] bg-slate-100 dark:bg-[#0D111B] hover:bg-slate-200/70 dark:hover:bg-[#192235] text-slate-900 dark:text-[#F1F5F9] font-medium text-sm transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
                   >
-                    <Mail className="w-4 h-4 text-[#8B7CFF]" />
+                    <Mail className="w-4 h-4 text-[#7C3AED] dark:text-[#8B7CFF]" />
                     <span>Contact Me</span>
                   </button>
                 </div>
 
-                <div className="pt-3 flex flex-wrap items-center justify-between gap-4 border-t border-[#263247]/80 max-w-2xl">
-                  <div className="flex items-center gap-4 text-xs text-[#94A3B8] font-mono">
+                <div className="pt-3 flex flex-wrap items-center justify-between gap-4 border-t border-slate-200/90 dark:border-[#263247]/80 max-w-2xl">
+                  <div className="flex items-center gap-4 text-xs text-slate-600 dark:text-[#94A3B8] font-mono">
                     {profile.location && (
                       <span className="inline-flex items-center gap-1.5">
-                        <MapPin className="w-3.5 h-3.5 text-[#5B8CFF]" />
+                        <MapPin className="w-3.5 h-3.5 text-[#2563EB] dark:text-[#5B8CFF]" />
                         {profile.location}
                       </span>
                     )}
@@ -1880,6 +2092,7 @@ export function App() {
                   name={profile.name}
                   profileImage={profile.profileImage}
                   dataVersion={settings.dataVersion}
+                  theme={theme}
                 />
               </div>
             </div>
@@ -1887,18 +2100,18 @@ export function App() {
             {profile.aboutExtended && (
               <div
                 id="about"
-                className="mt-16 sm:mt-20 rounded-2xl border border-[#263247] bg-[#0D111B]/90 backdrop-blur-xl p-6 sm:p-8 shadow-xl scroll-mt-24"
+                className="mt-16 sm:mt-20 rounded-2xl border border-slate-200 dark:border-[#263247] bg-white/95 dark:bg-[#0D111B]/90 backdrop-blur-xl p-6 sm:p-8 shadow-xl scroll-mt-24"
               >
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                   <div className="lg:col-span-6 space-y-3">
-                    <div className="inline-flex items-center gap-2 font-mono text-xs text-[#5B8CFF] uppercase tracking-wider">
+                    <div className="inline-flex items-center gap-2 font-mono text-xs text-[#2563EB] dark:text-[#5B8CFF] uppercase tracking-wider">
                       <Terminal className="w-4 h-4" />
                       <span>Engineering Philosophy & Operational Focus</span>
                     </div>
-                    <h2 className="text-xl sm:text-2xl font-bold text-[#F1F5F9]">
+                    <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-[#F1F5F9]">
                       Resilience by Design, Automation by Default
                     </h2>
-                    <p className="text-sm sm:text-base text-[#94A3B8] leading-relaxed">
+                    <p className="text-sm sm:text-base text-slate-600 dark:text-[#94A3B8] leading-relaxed">
                       {profile.aboutExtended}
                     </p>
                   </div>
@@ -1907,15 +2120,15 @@ export function App() {
                     {profile.metrics.map((metric, idx) => (
                       <div
                         key={idx}
-                        className="p-4 rounded-xl border border-[#263247] bg-[#121826] hover:border-[#5B8CFF]/40 transition-colors"
+                        className="p-4 rounded-xl border border-slate-200 dark:border-[#263247] bg-slate-50 dark:bg-[#121826] hover:border-[#5B8CFF]/40 transition-colors"
                       >
-                        <div className="font-mono text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#5B8CFF] to-[#8B7CFF] bg-clip-text text-transparent">
+                        <div className="font-mono text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#2563EB] to-[#7C3AED] dark:from-[#5B8CFF] dark:to-[#8B7CFF] bg-clip-text text-transparent">
                           {metric.value}
                         </div>
-                        <div className="text-xs font-semibold text-[#F1F5F9] mt-1">
+                        <div className="text-xs font-semibold text-slate-900 dark:text-[#F1F5F9] mt-1">
                           {metric.label}
                         </div>
-                        <p className="text-[11px] text-[#94A3B8] mt-1 leading-snug">
+                        <p className="text-[11px] text-slate-600 dark:text-[#94A3B8] mt-1 leading-snug">
                           {metric.detail}
                         </p>
                       </div>
@@ -1931,31 +2144,28 @@ export function App() {
         {sectionVisibility.skills && (
           <section
             id="skills"
-            className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-t border-[#263247]/70 bg-[#0D111B]/50 scroll-mt-20"
+            className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-t border-slate-200/80 dark:border-[#263247]/70 bg-white/60 dark:bg-[#0D111B]/50 scroll-mt-20"
           >
             <div className="max-w-7xl mx-auto space-y-10">
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
                 <div className="space-y-2">
-                  <span className="font-mono text-xs uppercase tracking-widest text-[#5B8CFF]">
+                  <span className="font-mono text-xs uppercase tracking-widest text-[#2563EB] dark:text-[#5B8CFF]">
                     01 // Technical Stack & Infrastructure Capabilities
                   </span>
-                  <h2 className="text-3xl sm:text-4xl font-bold text-[#F1F5F9] tracking-tight">
+                  <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-[#F1F5F9] tracking-tight">
                     Skills & Operational Domains
                   </h2>
-                  {/* <p className="text-sm sm:text-base text-[#94A3B8] max-w-2xl">
-                    Managed via <code className="text-xs font-mono text-[#F1F5F9]">public/data/skills.json</code> through Pages CMS.
-                  </p> */}
                 </div>
 
                 <div className="relative w-full md:w-72">
-                  <Search className="w-4 h-4 text-[#94A3B8] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Search className="w-4 h-4 text-slate-500 dark:text-[#94A3B8] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={skillSearch}
                     onChange={(e) => setSkillSearch(e.target.value)}
                     placeholder="Filter tools or platforms..."
                     aria-label="Filter skills"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#263247] bg-[#121826] text-sm text-[#F1F5F9] placeholder-[#94A3B8] focus:outline-none focus:border-[#5B8CFF]"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#263247] bg-white dark:bg-[#121826] text-sm text-slate-900 dark:text-[#F1F5F9] placeholder-slate-400 dark:placeholder-[#94A3B8] focus:outline-none focus:border-[#5B8CFF]"
                   />
                 </div>
               </div>
@@ -1965,14 +2175,15 @@ export function App() {
                   const active = selectedSkillCategory === cat;
                   return (
                     <button
+                      type="button"
                       key={cat}
                       role="tab"
                       aria-selected={active}
                       onClick={() => setSelectedSkillCategory(cat)}
                       className={`px-3.5 py-2 rounded-xl text-xs font-medium transition-all cursor-pointer ${
                         active
-                          ? 'bg-[#5B8CFF] text-[#080B12] font-semibold shadow-md shadow-[#5B8CFF]/20'
-                          : 'bg-[#121826] text-[#94A3B8] hover:text-[#F1F5F9] border border-[#263247] hover:border-[#5B8CFF]/40'
+                          ? 'bg-[#5B8CFF] text-white dark:text-[#080B12] font-semibold shadow-md shadow-[#5B8CFF]/20'
+                          : 'bg-white dark:bg-[#121826] text-slate-600 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-[#F1F5F9] border border-slate-200 dark:border-[#263247] hover:border-[#5B8CFF]/40'
                       }`}
                     >
                       {cat}
@@ -1982,7 +2193,7 @@ export function App() {
               </div>
 
               {filteredSkills.length === 0 ? (
-                <div className="p-10 rounded-2xl border border-[#263247] bg-[#121826] text-center text-sm text-[#94A3B8]">
+                <div className="p-10 rounded-2xl border border-slate-200 dark:border-[#263247] bg-white dark:bg-[#121826] text-center text-sm text-slate-600 dark:text-[#94A3B8]">
                   No skills match your current filter.
                 </div>
               ) : (
@@ -1990,25 +2201,25 @@ export function App() {
                   {filteredSkills.map((skill) => (
                     <div
                       key={skill.id}
-                      className="group p-5 rounded-2xl border border-[#263247] bg-[#121826] hover:bg-[#192235]/80 hover:border-[#5B8CFF]/50 transition-all duration-200 hover:-translate-y-0.5 flex flex-col justify-between gap-4"
+                      className="group p-5 rounded-2xl border border-slate-200 dark:border-[#263247] bg-white dark:bg-[#121826] hover:bg-slate-50 dark:hover:bg-[#192235]/80 hover:border-[#5B8CFF]/50 transition-all duration-200 hover:-translate-y-0.5 flex flex-col justify-between gap-4 shadow-sm"
                     >
                       <div className="space-y-3">
                         <div className="flex items-start justify-between gap-3">
-                          <div className="p-2.5 rounded-xl bg-[#080B12] border border-[#263247] group-hover:border-[#5B8CFF]/40 transition-colors">
+                          <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#080B12] border border-slate-200 dark:border-[#263247] group-hover:border-[#5B8CFF]/40 transition-colors">
                             {renderSkillIcon(skill.icon)}
                           </div>
                           {typeof skill.yearsOfExperience === 'number' && (
-                            <span className="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-[#080B12] text-[#94A3B8] border border-[#263247]">
+                            <span className="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#080B12] text-slate-600 dark:text-[#94A3B8] border border-slate-200 dark:border-[#263247]">
                               {skill.yearsOfExperience}y exp
                             </span>
                           )}
                         </div>
 
                         <div>
-                          <h3 className="text-sm font-semibold text-[#F1F5F9] leading-snug">
+                          <h3 className="text-sm font-semibold text-slate-900 dark:text-[#F1F5F9] leading-snug">
                             {skill.name}
                           </h3>
-                          <p className="text-[11px] font-mono text-[#94A3B8] mt-1">
+                          <p className="text-[11px] font-mono text-slate-500 dark:text-[#94A3B8] mt-1">
                             {skill.category}
                           </p>
                         </div>
@@ -2017,10 +2228,12 @@ export function App() {
                       {typeof skill.proficiency === 'number' && (
                         <div className="space-y-1.5 pt-1">
                           <div className="flex items-center justify-between text-[11px] font-mono">
-                            <span className="text-[#94A3B8]">Proficiency</span>
-                            <span className="text-[#5B8CFF] font-semibold">{skill.proficiency}%</span>
+                            <span className="text-slate-500 dark:text-[#94A3B8]">Proficiency</span>
+                            <span className="text-[#2563EB] dark:text-[#5B8CFF] font-semibold">
+                              {skill.proficiency}%
+                            </span>
                           </div>
-                          <div className="w-full h-1.5 rounded-full bg-[#080B12] overflow-hidden border border-[#263247]/60">
+                          <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-[#080B12] overflow-hidden border border-slate-200/70 dark:border-[#263247]/60">
                             <div
                               className="h-full rounded-full bg-gradient-to-r from-[#5B8CFF] to-[#8B7CFF] transition-all duration-700"
                               style={{ width: `${Math.min(100, Math.max(0, skill.proficiency))}%` }}
@@ -2040,48 +2253,50 @@ export function App() {
         {sectionVisibility.experience && (
           <section
             id="experience"
-            className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-t border-[#263247]/70 scroll-mt-20"
+            className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-t border-slate-200/80 dark:border-[#263247]/70 scroll-mt-20"
           >
             <div className="max-w-5xl mx-auto space-y-12">
               <div className="space-y-2">
-                <span className="font-mono text-xs uppercase tracking-widest text-[#8B7CFF]">
+                <span className="font-mono text-xs uppercase tracking-widest text-[#7C3AED] dark:text-[#8B7CFF]">
                   02 // Career & Production Track Record
                 </span>
-                <h2 className="text-3xl sm:text-4xl font-bold text-[#F1F5F9] tracking-tight">
+                <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-[#F1F5F9] tracking-tight">
                   Work Experience
                 </h2>
-                <p className="text-sm sm:text-base text-[#94A3B8]">
+                <p className="text-sm sm:text-base text-slate-600 dark:text-[#94A3B8]">
                   Reverse-chronological experience across core banking operations, Linux/Unix infrastructure, and automation.
                 </p>
               </div>
 
-              <div className="relative space-y-8 before:absolute before:inset-y-2 before:left-4 sm:before:left-6 before:w-px before:bg-gradient-to-b before:from-[#5B8CFF] before:via-[#8B7CFF] before:to-[#263247]">
+              <div className="relative space-y-8 before:absolute before:inset-y-2 before:left-4 sm:before:left-6 before:w-px before:bg-gradient-to-b before:from-[#5B8CFF] before:via-[#8B7CFF] before:to-slate-200 dark:before:to-[#263247]">
                 {bundle.experience.map((exp, index) => (
                   <article key={exp.id} className="relative pl-12 sm:pl-16">
                     <div
-                      className={`absolute left-2 sm:left-4 top-6 w-4 h-4 rounded-full border-2 border-[#080B12] ${
+                      className={`absolute left-2 sm:left-4 top-6 w-4 h-4 rounded-full border-2 border-white dark:border-[#080B12] ${
                         index === 0
                           ? 'bg-[#5B8CFF] ring-4 ring-[#5B8CFF]/20'
                           : 'bg-[#8B7CFF] ring-4 ring-[#8B7CFF]/15'
                       }`}
                     />
 
-                    <div className="p-6 sm:p-8 rounded-2xl border border-[#263247] bg-[#121826] hover:border-[#5B8CFF]/40 transition-all shadow-lg space-y-5">
+                    <div className="p-6 sm:p-8 rounded-2xl border border-slate-200 dark:border-[#263247] bg-white dark:bg-[#121826] hover:border-[#5B8CFF]/40 transition-all shadow-lg space-y-5">
                       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                         <div className="flex items-start gap-3.5">
-                          <div className="w-11 h-11 rounded-xl border border-[#263247] bg-[#080B12] flex items-center justify-center shrink-0 font-mono font-bold text-sm text-[#5B8CFF]">
+                          <div className="w-11 h-11 rounded-xl border border-slate-200 dark:border-[#263247] bg-slate-50 dark:bg-[#080B12] flex items-center justify-center shrink-0 font-mono font-bold text-sm text-[#2563EB] dark:text-[#5B8CFF]">
                             {exp.company.slice(0, 2).toUpperCase()}
                           </div>
                           <div>
-                            <h3 className="text-lg sm:text-xl font-bold text-[#F1F5F9]">
+                            <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-[#F1F5F9]">
                               {exp.role}
                             </h3>
-                            <div className="flex flex-wrap items-center gap-2 mt-1 text-sm text-[#94A3B8]">
-                              <span className="font-semibold text-[#F1F5F9]">{exp.company}</span>
+                            <div className="flex flex-wrap items-center gap-2 mt-1 text-sm text-slate-600 dark:text-[#94A3B8]">
+                              <span className="font-semibold text-slate-900 dark:text-[#F1F5F9]">
+                                {exp.company}
+                              </span>
                               {exp.employmentType && (
                                 <>
                                   <span>·</span>
-                                  <span className="px-2.5 py-0.5 rounded-full text-xs font-mono bg-[#192235] text-[#5B8CFF] border border-[#263247]">
+                                  <span className="px-2.5 py-0.5 rounded-full text-xs font-mono bg-slate-100 dark:bg-[#192235] text-[#2563EB] dark:text-[#5B8CFF] border border-slate-200 dark:border-[#263247]">
                                     {exp.employmentType}
                                   </span>
                                 </>
@@ -2090,14 +2305,14 @@ export function App() {
                           </div>
                         </div>
 
-                        <div className="flex flex-col sm:items-end gap-1 font-mono text-xs text-[#94A3B8]">
-                          <span className="inline-flex items-center gap-1.5 text-[#F1F5F9]">
-                            <Calendar className="w-3.5 h-3.5 text-[#5B8CFF]" />
+                        <div className="flex flex-col sm:items-end gap-1 font-mono text-xs text-slate-600 dark:text-[#94A3B8]">
+                          <span className="inline-flex items-center gap-1.5 text-slate-900 dark:text-[#F1F5F9]">
+                            <Calendar className="w-3.5 h-3.5 text-[#2563EB] dark:text-[#5B8CFF]" />
                             {exp.startDate} — {exp.endDate}
                           </span>
                           {exp.location && (
                             <span className="inline-flex items-center gap-1.5">
-                              <MapPin className="w-3.5 h-3.5 text-[#8B7CFF]" />
+                              <MapPin className="w-3.5 h-3.5 text-[#7C3AED] dark:text-[#8B7CFF]" />
                               {exp.location}
                             </span>
                           )}
@@ -2105,17 +2320,22 @@ export function App() {
                       </div>
 
                       {exp.summary && (
-                        <p className="text-sm text-[#94A3B8] leading-relaxed">{exp.summary}</p>
+                        <p className="text-sm text-slate-600 dark:text-[#94A3B8] leading-relaxed">
+                          {exp.summary}
+                        </p>
                       )}
 
                       {exp.responsibilities?.length > 0 && (
                         <div className="space-y-2">
-                          <h4 className="text-xs font-mono uppercase tracking-wider text-[#F1F5F9]">
+                          <h4 className="text-xs font-mono uppercase tracking-wider text-slate-900 dark:text-[#F1F5F9]">
                             Core Responsibilities
                           </h4>
                           <ul className="space-y-2">
                             {exp.responsibilities.map((resp, idx) => (
-                              <li key={idx} className="flex items-start gap-2.5 text-sm text-[#94A3B8]">
+                              <li
+                                key={idx}
+                                className="flex items-start gap-2.5 text-sm text-slate-600 dark:text-[#94A3B8]"
+                              >
                                 <span className="w-1.5 h-1.5 rounded-full bg-[#5B8CFF] mt-2 shrink-0" />
                                 <span>{resp}</span>
                               </li>
@@ -2125,15 +2345,18 @@ export function App() {
                       )}
 
                       {exp.keyContributions?.length > 0 && (
-                        <div className="p-4 rounded-xl border border-[#5B8CFF]/25 bg-[#080B12]/80 space-y-2.5">
-                          <h4 className="text-xs font-mono uppercase tracking-wider text-[#5B8CFF] flex items-center gap-1.5">
+                        <div className="p-4 rounded-xl border border-[#5B8CFF]/25 bg-slate-50 dark:bg-[#080B12]/80 space-y-2.5">
+                          <h4 className="text-xs font-mono uppercase tracking-wider text-[#2563EB] dark:text-[#5B8CFF] flex items-center gap-1.5">
                             <Sparkles className="w-3.5 h-3.5" />
                             Measurable Impact & Key Contributions
                           </h4>
                           <ul className="space-y-2">
                             {exp.keyContributions.map((contrib, idx) => (
-                              <li key={idx} className="flex items-start gap-2.5 text-sm text-[#F1F5F9]">
-                                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                              <li
+                                key={idx}
+                                className="flex items-start gap-2.5 text-sm text-slate-900 dark:text-[#F1F5F9]"
+                              >
+                                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                                 <span>{contrib}</span>
                               </li>
                             ))}
@@ -2146,7 +2369,7 @@ export function App() {
                           {exp.technologies.map((tech) => (
                             <span
                               key={tech}
-                              className="px-3 py-1 rounded-lg text-xs font-mono bg-[#0D111B] text-[#94A3B8] border border-[#263247]"
+                              className="px-3 py-1 rounded-lg text-xs font-mono bg-slate-100 dark:bg-[#0D111B] text-slate-700 dark:text-[#94A3B8] border border-slate-200 dark:border-[#263247]"
                             >
                               {tech}
                             </span>
@@ -2165,20 +2388,17 @@ export function App() {
         {sectionVisibility.projects && (
           <section
             id="projects"
-            className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-t border-[#263247]/70 bg-[#0D111B]/50 scroll-mt-20"
+            className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-t border-slate-200/80 dark:border-[#263247]/70 bg-white/60 dark:bg-[#0D111B]/50 scroll-mt-20"
           >
             <div className="max-w-7xl mx-auto space-y-10">
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
                 <div className="space-y-2">
-                  <span className="font-mono text-xs uppercase tracking-widest text-[#5B8CFF]">
+                  <span className="font-mono text-xs uppercase tracking-widest text-[#2563EB] dark:text-[#5B8CFF]">
                     03 // Production Engineering & Open-Source Systems
                   </span>
-                  <h2 className="text-3xl sm:text-4xl font-bold text-[#F1F5F9] tracking-tight">
+                  <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-[#F1F5F9] tracking-tight">
                     Featured & Technical Projects
                   </h2>
-                  {/* <p className="text-sm sm:text-base text-[#94A3B8] max-w-2xl">
-                    Managed via <code className="text-xs font-mono text-[#F1F5F9]">public/data/projects.json</code> through Pages CMS.
-                  </p> */}
                 </div>
 
                 <div className="flex flex-wrap gap-2">
@@ -2186,12 +2406,13 @@ export function App() {
                     const active = selectedProjectFilter === filter;
                     return (
                       <button
+                        type="button"
                         key={filter}
                         onClick={() => setSelectedProjectFilter(filter)}
                         className={`px-3.5 py-2 rounded-xl text-xs font-medium transition-all cursor-pointer ${
                           active
-                            ? 'bg-[#5B8CFF] text-[#080B12] font-semibold shadow-md shadow-[#5B8CFF]/20'
-                            : 'bg-[#121826] text-[#94A3B8] hover:text-[#F1F5F9] border border-[#263247]'
+                            ? 'bg-[#5B8CFF] text-white dark:text-[#080B12] font-semibold shadow-md shadow-[#5B8CFF]/20'
+                            : 'bg-white dark:bg-[#121826] text-slate-600 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-[#F1F5F9] border border-slate-200 dark:border-[#263247]'
                         }`}
                       >
                         {filter}
@@ -2205,20 +2426,24 @@ export function App() {
                 {filteredProjects.map((project) => (
                   <article
                     key={project.id}
-                    className="group rounded-2xl border border-[#263247] bg-[#121826] hover:border-[#5B8CFF]/60 transition-all duration-300 hover:-translate-y-1 flex flex-col overflow-hidden shadow-lg"
+                    className="group rounded-2xl border border-slate-200 dark:border-[#263247] bg-white dark:bg-[#121826] hover:border-[#5B8CFF]/60 transition-all duration-300 hover:-translate-y-1 flex flex-col overflow-hidden shadow-lg"
                   >
                     <div onClick={() => setActiveProjectModal(project)} className="cursor-pointer">
-                      <ProjectArchitectureThumbnail variant={project.thumbnail} title={project.title} />
+                      <ProjectArchitectureThumbnail
+                        variant={project.thumbnail}
+                        title={project.title}
+                        theme={theme}
+                      />
                     </div>
 
                     <div className="p-6 flex-1 flex flex-col justify-between space-y-5">
                       <div className="space-y-3">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-mono text-[#5B8CFF]">
+                          <span className="text-[11px] font-mono text-[#2563EB] dark:text-[#5B8CFF]">
                             {project.category}
                           </span>
                           {project.featured && (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-[#8B7CFF]/15 text-[#8B7CFF] border border-[#8B7CFF]/30">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-[#8B7CFF]/15 text-[#6D28D9] dark:text-[#8B7CFF] border border-[#8B7CFF]/30">
                               <Sparkles className="w-3 h-3" />
                               Featured
                             </span>
@@ -2227,12 +2452,12 @@ export function App() {
 
                         <h3
                           onClick={() => setActiveProjectModal(project)}
-                          className="text-lg font-bold text-[#F1F5F9] group-hover:text-[#5B8CFF] transition-colors cursor-pointer"
+                          className="text-lg font-bold text-slate-900 dark:text-[#F1F5F9] group-hover:text-[#2563EB] dark:group-hover:text-[#5B8CFF] transition-colors cursor-pointer"
                         >
                           {project.title}
                         </h3>
 
-                        <p className="text-sm text-[#94A3B8] leading-relaxed line-clamp-3">
+                        <p className="text-sm text-slate-600 dark:text-[#94A3B8] leading-relaxed line-clamp-3">
                           {project.shortDescription}
                         </p>
                       </div>
@@ -2242,17 +2467,18 @@ export function App() {
                           {(project.technologies || []).slice(0, 4).map((tech) => (
                             <span
                               key={tech}
-                              className="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-[#080B12] text-[#94A3B8] border border-[#263247]"
+                              className="px-2.5 py-1 rounded-lg text-[11px] font-mono bg-slate-100 dark:bg-[#080B12] text-slate-700 dark:text-[#94A3B8] border border-slate-200 dark:border-[#263247]"
                             >
                               {tech}
                             </span>
                           ))}
                         </div>
 
-                        <div className="pt-3 border-t border-[#263247] flex items-center justify-between gap-2">
+                        <div className="pt-3 border-t border-slate-200 dark:border-[#263247] flex items-center justify-between gap-2">
                           <button
+                            type="button"
                             onClick={() => setActiveProjectModal(project)}
-                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5B8CFF] hover:text-[#8B7CFF] transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] dark:text-[#5B8CFF] hover:text-[#7C3AED] dark:hover:text-[#8B7CFF] transition-colors cursor-pointer"
                           >
                             <Eye className="w-3.5 h-3.5" />
                             <span>View Project Details</span>
@@ -2265,7 +2491,7 @@ export function App() {
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 aria-label={`${project.title} GitHub repository`}
-                                className="px-2.5 py-1.5 rounded-lg border border-[#263247] bg-[#080B12] text-[11px] font-mono text-[#94A3B8] hover:text-[#F1F5F9] hover:border-[#5B8CFF]/50 transition-colors"
+                                className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-[#263247] bg-slate-50 dark:bg-[#080B12] text-[11px] font-mono text-slate-700 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-[#F1F5F9] hover:border-[#5B8CFF]/50 transition-colors"
                               >
                                 Code
                               </a>
@@ -2276,7 +2502,7 @@ export function App() {
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 aria-label={`${project.title} live site`}
-                                className="p-2 rounded-lg border border-[#263247] bg-[#080B12] text-[#94A3B8] hover:text-[#F1F5F9] hover:border-[#5B8CFF]/50 transition-colors"
+                                className="p-2 rounded-lg border border-slate-200 dark:border-[#263247] bg-slate-50 dark:bg-[#080B12] text-slate-700 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-[#F1F5F9] hover:border-[#5B8CFF]/50 transition-colors"
                               >
                                 <ExternalLink className="w-4 h-4" />
                               </a>
@@ -2296,14 +2522,14 @@ export function App() {
         {sectionVisibility.achievements && (
           <section
             id="achievements"
-            className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-t border-[#263247]/70 scroll-mt-20"
+            className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-t border-slate-200/80 dark:border-[#263247]/70 scroll-mt-20"
           >
             <div className="max-w-7xl mx-auto space-y-10">
               <div className="space-y-2">
-                <span className="font-mono text-xs uppercase tracking-widest text-[#8B7CFF]">
+                <span className="font-mono text-xs uppercase tracking-widest text-[#7C3AED] dark:text-[#8B7CFF]">
                   04 // Industry Credentials & Recognition
                 </span>
-                <h2 className="text-3xl sm:text-4xl font-bold text-[#F1F5F9] tracking-tight">
+                <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-[#F1F5F9] tracking-tight">
                   Achievements & Certifications
                 </h2>
               </div>
@@ -2312,37 +2538,46 @@ export function App() {
                 {bundle.achievements.map((ach) => (
                   <div
                     key={ach.id}
-                    className="group p-6 rounded-2xl border border-[#263247] bg-[#121826] hover:border-[#8B7CFF]/50 transition-all duration-200 hover:-translate-y-0.5 flex flex-col justify-between gap-5 shadow-lg"
+                    className="group p-6 rounded-2xl border border-slate-200 dark:border-[#263247] bg-white dark:bg-[#121826] hover:border-[#8B7CFF]/50 transition-all duration-200 hover:-translate-y-0.5 flex flex-col justify-between gap-5 shadow-lg"
                   >
                     <div className="flex items-start gap-4">
-                      <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#5B8CFF]/20 to-[#8B7CFF]/20 border border-[#5B8CFF]/40 flex items-center justify-center shrink-0">
-                        <Award className="w-7 h-7 text-[#5B8CFF]" />
+                      <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#5B8CFF]/15 to-[#8B7CFF]/15 border border-[#5B8CFF]/40 flex items-center justify-center shrink-0">
+                        <Award className="w-7 h-7 text-[#2563EB] dark:text-[#5B8CFF]" />
                       </div>
 
                       <div className="space-y-1.5">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono text-xs text-[#8B7CFF] font-medium">
+                          <span className="font-mono text-xs text-[#7C3AED] dark:text-[#8B7CFF] font-medium">
                             {ach.organization}
                           </span>
-                          <span className="text-[#263247]">•</span>
-                          <span className="font-mono text-xs text-[#94A3B8]">{ach.date}</span>
+                          <span className="text-slate-300 dark:text-[#263247]">•</span>
+                          <span className="font-mono text-xs text-slate-500 dark:text-[#94A3B8]">
+                            {ach.date}
+                          </span>
                         </div>
 
-                        <h3 className="text-lg font-bold text-[#F1F5F9] leading-snug">
+                        <h3 className="text-lg font-bold text-slate-900 dark:text-[#F1F5F9] leading-snug">
                           {ach.title}
                         </h3>
 
-                        <p className="text-sm text-[#94A3B8] leading-relaxed">{ach.description}</p>
+                        <p className="text-sm text-slate-600 dark:text-[#94A3B8] leading-relaxed">
+                          {ach.description}
+                        </p>
                       </div>
                     </div>
 
-                    <div className="pt-4 border-t border-[#263247] flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div className="pt-4 border-t border-slate-200 dark:border-[#263247] flex flex-wrap items-center justify-between gap-2 text-xs">
                       {ach.credentialId ? (
-                        <span className="font-mono text-[#94A3B8]">
-                          ID: <span className="text-[#F1F5F9]">{ach.credentialId}</span>
+                        <span className="font-mono text-slate-500 dark:text-[#94A3B8]">
+                          ID:{' '}
+                          <span className="text-slate-900 dark:text-[#F1F5F9]">
+                            {ach.credentialId}
+                          </span>
                         </span>
                       ) : (
-                        <span className="font-mono text-[#94A3B8]">Verified Credential</span>
+                        <span className="font-mono text-slate-500 dark:text-[#94A3B8]">
+                          Verified Credential
+                        </span>
                       )}
 
                       {ach.verificationUrl && (
@@ -2350,7 +2585,7 @@ export function App() {
                           href={ach.verificationUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 font-medium text-[#5B8CFF] hover:text-[#8B7CFF] transition-colors"
+                          className="inline-flex items-center gap-1.5 font-medium text-[#2563EB] dark:text-[#5B8CFF] hover:text-[#7C3AED] dark:hover:text-[#8B7CFF] transition-colors"
                         >
                           <span>Verify Credential</span>
                           <ExternalLink className="w-3.5 h-3.5" />
@@ -2368,14 +2603,14 @@ export function App() {
         {sectionVisibility.education && (
           <section
             id="education"
-            className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-t border-[#263247]/70 bg-[#0D111B]/50 scroll-mt-20"
+            className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-t border-slate-200/80 dark:border-[#263247]/70 bg-white/60 dark:bg-[#0D111B]/50 scroll-mt-20"
           >
             <div className="max-w-5xl mx-auto space-y-10">
               <div className="space-y-2">
-                <span className="font-mono text-xs uppercase tracking-widest text-[#5B8CFF]">
+                <span className="font-mono text-xs uppercase tracking-widest text-[#2563EB] dark:text-[#5B8CFF]">
                   05 // Academic Foundation
                 </span>
-                <h2 className="text-3xl sm:text-4xl font-bold text-[#F1F5F9] tracking-tight">
+                <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-[#F1F5F9] tracking-tight">
                   Education
                 </h2>
               </div>
@@ -2384,31 +2619,33 @@ export function App() {
                 {bundle.education.map((edu) => (
                   <div
                     key={edu.id}
-                    className="p-6 sm:p-7 rounded-2xl border border-[#263247] bg-[#121826] hover:border-[#5B8CFF]/40 transition-all space-y-4 shadow-lg"
+                    className="p-6 sm:p-7 rounded-2xl border border-slate-200 dark:border-[#263247] bg-white dark:bg-[#121826] hover:border-[#5B8CFF]/40 transition-all space-y-4 shadow-lg"
                   >
                     <div className="flex items-start justify-between gap-4">
-                      <div className="p-3 rounded-xl bg-[#080B12] border border-[#263247] text-[#5B8CFF]">
+                      <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#080B12] border border-slate-200 dark:border-[#263247] text-[#2563EB] dark:text-[#5B8CFF]">
                         <GraduationCap className="w-6 h-6" />
                       </div>
-                      <span className="font-mono text-xs px-3 py-1 rounded-full bg-[#192235] text-[#F1F5F9] border border-[#263247]">
+                      <span className="font-mono text-xs px-3 py-1 rounded-full bg-slate-100 dark:bg-[#192235] text-slate-900 dark:text-[#F1F5F9] border border-slate-200 dark:border-[#263247]">
                         {edu.startYear} — {edu.graduationYear}
                       </span>
                     </div>
 
                     <div className="space-y-1.5">
-                      <h3 className="text-lg font-bold text-[#F1F5F9] leading-snug">
+                      <h3 className="text-lg font-bold text-slate-900 dark:text-[#F1F5F9] leading-snug">
                         {edu.degree}
                       </h3>
-                      <p className="text-sm font-medium text-[#5B8CFF]">{edu.institution}</p>
-                      <p className="text-xs text-[#94A3B8]">{edu.university}</p>
+                      <p className="text-sm font-medium text-[#2563EB] dark:text-[#5B8CFF]">
+                        {edu.institution}
+                      </p>
+                      <p className="text-xs text-slate-500 dark:text-[#94A3B8]">{edu.university}</p>
                     </div>
 
-                    <div className="inline-block px-3 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 font-mono text-xs">
+                    <div className="inline-block px-3 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-mono text-xs">
                       {edu.grade}
                     </div>
 
                     {edu.description && (
-                      <p className="text-sm text-[#94A3B8] leading-relaxed pt-1">
+                      <p className="text-sm text-slate-600 dark:text-[#94A3B8] leading-relaxed pt-1">
                         {edu.description}
                       </p>
                     )}
@@ -2423,20 +2660,20 @@ export function App() {
       {/* SECTION 8: FOOTER & CONTACT */}
       <footer
         id="contact"
-        className="relative z-10 border-t border-[#263247] bg-[#080B12] pt-16 sm:pt-20 pb-12 px-4 sm:px-6 lg:px-8 scroll-mt-16"
+        className="relative z-10 border-t border-slate-200 dark:border-[#263247] bg-white dark:bg-[#080B12] pt-16 sm:pt-20 pb-12 px-4 sm:px-6 lg:px-8 scroll-mt-16"
       >
         <div className="max-w-7xl mx-auto space-y-14">
-          <div className="relative rounded-3xl border border-[#263247] bg-gradient-to-br from-[#121826] via-[#0D111B] to-[#192235] p-8 sm:p-12 overflow-hidden shadow-2xl">
+          <div className="relative rounded-3xl border border-slate-200 dark:border-[#263247] bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:from-[#121826] dark:via-[#0D111B] dark:to-[#192235] p-8 sm:p-12 overflow-hidden shadow-2xl">
             <div className="absolute -right-24 -top-24 w-72 h-72 rounded-full bg-[#5B8CFF]/15 blur-3xl pointer-events-none" />
             <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-8">
               <div className="space-y-3 max-w-2xl">
-                <span className="font-mono text-xs uppercase tracking-widest text-[#5B8CFF]">
+                <span className="font-mono text-xs uppercase tracking-widest text-[#2563EB] dark:text-[#5B8CFF]">
                   06 // Direct Engineering Contact
                 </span>
-                <h2 className="text-2xl sm:text-4xl font-bold text-[#F1F5F9] tracking-tight">
+                <h2 className="text-2xl sm:text-4xl font-bold text-slate-900 dark:text-[#F1F5F9] tracking-tight">
                   {settings.footerCtaTitle}
                 </h2>
-                <p className="text-sm sm:text-base text-[#94A3B8] leading-relaxed">
+                <p className="text-sm sm:text-base text-slate-600 dark:text-[#94A3B8] leading-relaxed">
                   {settings.footerCtaSubtitle}
                 </p>
               </div>
@@ -2445,20 +2682,23 @@ export function App() {
                 <div className="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-3 shrink-0">
                   <a
                     href={`mailto:${socialLinks.email}`}
-                    target="_blank"
-                    className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#5B8CFF] hover:bg-[#4A7DF2] text-[#080B12] font-semibold text-sm transition-all shadow-lg shadow-[#5B8CFF]/20"
+                    target= "_blank"
+                    className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#5B8CFF] hover:bg-[#4A7DF2] text-white dark:text-[#080B12] font-semibold text-sm transition-all shadow-lg shadow-[#5B8CFF]/20"
                   >
                     <Mail className="w-4 h-4" />
                     <span>{socialLinks.email}</span>
                   </a>
                   <button
+                    type="button"
                     onClick={handleCopyEmail}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-[#263247] bg-[#121826] hover:bg-[#192235] text-xs font-mono text-[#94A3B8] hover:text-[#F1F5F9] transition-colors cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#263247] bg-white dark:bg-[#121826] hover:bg-slate-100 dark:hover:bg-[#192235] text-xs font-mono text-slate-600 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-[#F1F5F9] transition-colors cursor-pointer"
                   >
                     {copiedEmail ? (
                       <>
-                        <Check className="w-3.5 h-3.5 text-emerald-400" />
-                        <span className="text-emerald-400">Email Copied to Clipboard</span>
+                        <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                        <span className="text-emerald-600 dark:text-emerald-400">
+                          Email Copied to Clipboard
+                        </span>
                       </>
                     ) : (
                       <>
@@ -2472,7 +2712,7 @@ export function App() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-[#263247]">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-slate-200 dark:border-[#263247]">
             <div className="md:col-span-5 space-y-4">
               <div className="flex items-center gap-2.5">
                 <BrandLogoMark
@@ -2484,19 +2724,19 @@ export function App() {
                   textSizeClass="text-xs"
                 />
                 {settings.brandLogoText && (
-                  <span className="font-mono font-semibold text-base text-[#F1F5F9]">
+                  <span className="font-mono font-semibold text-base text-slate-900 dark:text-[#F1F5F9]">
                     {settings.brandLogoText}
                   </span>
                 )}
               </div>
-              <p className="text-sm text-[#94A3B8] leading-relaxed max-w-md">
+              <p className="text-sm text-slate-600 dark:text-[#94A3B8] leading-relaxed max-w-md">
                 {settings.footerSummary}
               </p>
               <PermittedSocialIcons socialLinks={socialLinks} showLabels />
             </div>
 
             <div className="md:col-span-4 space-y-3">
-              <h3 className="text-xs font-mono uppercase tracking-wider text-[#F1F5F9]">
+              <h3 className="text-xs font-mono uppercase tracking-wider text-slate-900 dark:text-[#F1F5F9]">
                 Quick Navigation
               </h3>
               <ul className="grid grid-cols-2 gap-2 text-sm">
@@ -2508,7 +2748,7 @@ export function App() {
                         e.preventDefault();
                         scrollToSection(item.href);
                       }}
-                      className="text-[#94A3B8] hover:text-[#5B8CFF] transition-colors"
+                      className="text-slate-600 dark:text-[#94A3B8] hover:text-[#2563EB] dark:hover:text-[#5B8CFF] transition-colors"
                     >
                       {item.label}
                     </a>
@@ -2518,10 +2758,10 @@ export function App() {
             </div>
 
             <div className="md:col-span-3 space-y-3">
-              <h3 className="text-xs font-mono uppercase tracking-wider text-[#F1F5F9]">
+              <h3 className="text-xs font-mono uppercase tracking-wider text-slate-900 dark:text-[#F1F5F9]">
                 Content Management
               </h3>
-              <p className="text-xs text-[#94A3B8] leading-relaxed">
+              <p className="text-xs text-slate-600 dark:text-[#94A3B8] leading-relaxed">
                 All portfolio JSON data, images, and PDF resumes are committed to GitHub and managed via Pages CMS.
               </p>
               <div className="flex flex-col gap-2 pt-1">
@@ -2529,31 +2769,33 @@ export function App() {
                   href={settings.cmsDashboardUrl || 'https://app.pagescms.org'}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-[#263247] bg-[#121826] hover:border-[#5B8CFF]/60 text-xs font-medium text-[#F1F5F9] transition-colors"
+                  className="inline-flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#263247] bg-slate-50 dark:bg-[#121826] hover:border-[#5B8CFF]/60 text-xs font-medium text-slate-900 dark:text-[#F1F5F9] transition-colors"
                 >
                   <span>Manage via Pages CMS</span>
-                  <ExternalLink className="w-3.5 h-3.5 text-[#5B8CFF]" />
+                  <ExternalLink className="w-3.5 h-3.5 text-[#2563EB] dark:text-[#5B8CFF]" />
                 </a>
                 <button
+                  type="button"
                   onClick={() => setCmsModalOpen(true)}
-                  className="inline-flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-[#263247] bg-[#0D111B] hover:border-[#8B7CFF]/60 text-xs font-mono text-[#94A3B8] hover:text-[#F1F5F9] transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#263247] bg-white dark:bg-[#0D111B] hover:border-[#8B7CFF]/60 text-xs font-mono text-slate-600 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-[#F1F5F9] transition-colors cursor-pointer"
                 >
                   <span>CMS & GitHub Docs</span>
-                  <FileCode2 className="w-3.5 h-3.5 text-[#8B7CFF]" />
+                  <FileCode2 className="w-3.5 h-3.5 text-[#7C3AED] dark:text-[#8B7CFF]" />
                 </button>
               </div>
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#94A3B8]">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-600 dark:text-[#94A3B8]">
             <p>{settings.copyrightText}</p>
             <button
+              type="button"
               onClick={() => scrollToSection('#home')}
               aria-label="Scroll back to top"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#263247] bg-[#121826] hover:bg-[#192235] text-[#F1F5F9] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 dark:border-[#263247] bg-white dark:bg-[#121826] hover:bg-slate-100 dark:hover:bg-[#192235] text-slate-900 dark:text-[#F1F5F9] transition-colors cursor-pointer"
             >
               <span>Back to Top</span>
-              <ChevronUp className="w-4 h-4 text-[#5B8CFF]" />
+              <ChevronUp className="w-4 h-4 text-[#2563EB] dark:text-[#5B8CFF]" />
             </button>
           </div>
         </div>
@@ -2562,6 +2804,7 @@ export function App() {
       <ProjectDetailsModal
         project={activeProjectModal}
         onClose={() => setActiveProjectModal(null)}
+        theme={theme}
       />
 
       <CmsArchitectureModal
@@ -2574,9 +2817,9 @@ export function App() {
       {toastMessage && (
         <div
           role="status"
-          className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl border border-[#5B8CFF]/40 bg-[#121826]/95 backdrop-blur-md text-xs font-medium text-[#F1F5F9] shadow-2xl"
+          className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl border border-[#5B8CFF]/40 bg-white/95 dark:bg-[#121826]/95 backdrop-blur-md text-xs font-medium text-slate-900 dark:text-[#F1F5F9] shadow-2xl"
         >
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}

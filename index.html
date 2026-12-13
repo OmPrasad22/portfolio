@@ -1,12 +1,68 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>om-prasad-portfolio</title>
+    <meta name="color-scheme" content="dark light" />
+
+    <title>Om Prasad — Cloud, DevOps &amp; Production Support Engineer</title>
+    <meta
+      name="description"
+      content="Portfolio of Om Prasad — Cloud, DevOps, Linux Administration, and Production Support Engineer specializing in resilient infrastructure, automation, and observability."
+    />
+    <meta
+      name="keywords"
+      content="Om Prasad, Cloud Engineer, DevOps Engineer, Linux Administration, Production Support, Oracle, Shell Scripting, Python, GitHub Pages"
+    />
+    <meta name="author" content="Om Prasad" />
+    <meta name="robots" content="index, follow" />
+
+    <!-- Open Graph / Social Sharing Metadata -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Om Prasad Portfolio" />
+    <meta property="og:title" content="Om Prasad — Cloud, DevOps &amp; Production Support Engineer" />
+    <meta
+      property="og:description"
+      content="Resilient infrastructure, automation, Linux/Unix administration, database operations, and production engineering projects."
+    />
+    <meta property="og:url" content="https://omprasad22.github.io/portfolio/" />
+    <meta property="og:image" content="https://omprasad22.github.io/portfolio/assets/profile/profile.webp" />
+    <meta property="og:image:alt" content="Om Prasad Portfolio Preview" />
+
+    <!-- Twitter / X Card Metadata -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Om Prasad — Cloud, DevOps &amp; Production Support Engineer" />
+    <meta
+      name="twitter:description"
+      content="Resilient infrastructure, automation, Linux/Unix administration, database operations, and production engineering projects."
+    />
+    <meta name="twitter:image" content="https://omprasad22.github.io/portfolio/assets/profile/profile.webp" />
+
+    <!-- Browser & PWA Theme Color -->
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#080B12" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8FAFC" />
+
+    <!-- Favicon (adjust /portfolio/ prefix if your Vite base path differs) -->
+    <link rel="icon" type="image/webp" href="/portfolio/assets/profile/profile.webp" />
+
+    <!-- Apply saved or system theme before first paint to avoid flash -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('portfolio-theme');
+          var prefersDark =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var isDark = saved === 'dark' || (saved !== 'light' && prefersDark);
+          var root = document.documentElement;
+          root.classList.toggle('dark', isDark);
+          root.classList.toggle('light', !isDark);
+          root.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        } catch (_) {}
+      })();
+    </script>
   </head>
   <body>
+    <noscript>You need to enable JavaScript to run this portfolio application.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
