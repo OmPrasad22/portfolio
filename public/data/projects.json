@@ -3,10 +3,15 @@
     {
       "id": "proj-k8s-selfheal",
       "title": "AegisK8s — Autonomous Incident Remediation Engine",
-      "thumbnail": "aegis",
       "shortDescription": "Event-driven Kubernetes remediation controller listening to Prometheus Alertmanager webhooks.",
       "detailedDescription": "AegisK8s bridges observability and automated L2/L3 operations with policy-driven circuit breakers and diagnostic capture.",
-      "technologies": ["Go", "Kubernetes API", "Prometheus", "AWS S3", "Helm"],
+      "technologies": [
+        "Go",
+        "Kubernetes API",
+        "Prometheus",
+        "AWS S3",
+        "Helm"
+      ],
       "keyFeatures": [
         "Policy-driven circuit breakers preventing cascading restarts",
         "Automatic pre-restart capture of diagnostic logs"
