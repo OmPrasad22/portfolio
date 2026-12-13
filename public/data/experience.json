@@ -8,7 +8,7 @@
       "startDate": "2025-01",
       "endDate": "Present",
       "location": "Navi Mumbai, India",
-      "companyLogo": "/assets/companies/TCS_LOGO.png",
+      "companyLogo": "/assets/companies/tcs-logo.png",
       "responsibilities": [
         "L2 Application Support: Managed SBI Core Banking operations and resolved tickets within strict SLAs.",
         "SQL & PL/SQL Debugging: Investigated transaction failures, data discrepancies, and financial data integrity.",
@@ -72,7 +72,7 @@
       "startDate": "2024-07",
       "endDate": "2024-12",
       "location": "Kolkata, India",
-      "companyLogo": "/assets/companies/WEB_LOGO.png",
+      "companyLogo": "/assets/companies/web-logo.png",
       "responsibilities": [
         "Application Monitoring & L1 Support: Monitored web applications, performed Linux server health checks, and handled initial incident troubleshooting.",
         "Runbooks & SOPs: Created troubleshooting runbooks, documented SOPs, and prepared daily support reports."
