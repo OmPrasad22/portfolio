@@ -8,8 +8,7 @@
       "startDate": "2025-01",
       "endDate": "Present",
       "location": "Navi Mumbai, India",
-      "companyLogo": "nexacloud",
-      "summary": "L2 Production & Application Support Engineer for SBI Core Banking (TCS BaNCS), driving SLA-compliant incident resolution, SQL/PL-SQL debugging, and operational automation.",
+      "companyLogo": "/assets/companies/TCS_LOGO.png",
       "responsibilities": [
         "L2 Application Support: Managed SBI Core Banking operations and resolved tickets within strict SLAs.",
         "SQL & PL/SQL Debugging: Investigated transaction failures, data discrepancies, and financial data integrity.",
@@ -42,8 +41,6 @@
       "startDate": "2021-01",
       "endDate": "2023-03",
       "location": "Bengaluru, India",
-      "companyLogo": "stratosphere",
-      "summary": "Managed 24/7 enterprise SaaS production environments, database high availability, and CI/CD release automation.",
       "responsibilities": [
         "Owned L2/L3 production triage for high-volume B2B APIs handling 14,000+ requests per second during peak business hours.",
         "Administered RHEL Linux fleets, NGINX ingress controllers, and PostgreSQL streaming replication clusters.",
@@ -75,8 +72,7 @@
       "startDate": "2024-07",
       "endDate": "2024-12",
       "location": "Kolkata, India",
-      "companyLogo": "veridian",
-      "summary": "Managed 24/7 production environments and database high availability.",
+      "companyLogo": "/assets/companies/WEB_LOGO.png",
       "responsibilities": [
         "Application Monitoring & L1 Support: Monitored web applications, performed Linux server health checks, and handled initial incident troubleshooting.",
         "Runbooks & SOPs: Created troubleshooting runbooks, documented SOPs, and prepared daily support reports."
