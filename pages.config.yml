@@ -181,3 +181,5 @@ content:
       - { name: footerSummary, label: Footer Summary, type: text }
       - { name: copyrightText, label: Footer Copyright, type: string }
       - { name: dataVersion, label: Cache-Bust Asset Version, type: string }
+
+settings.content.merge: true

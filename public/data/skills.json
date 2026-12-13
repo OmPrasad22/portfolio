@@ -1,0 +1,244 @@
+{
+  "items": [
+    {
+      "id": "sk-linux-rhel",
+      "name": "Red Hat Enterprise Linux (RHEL)",
+      "category": "Operating Systems",
+      "icon": "terminal",
+      "proficiency": 89,
+      "yearsOfExperience": 2,
+      "order": 1,
+      "visible": true
+    },
+    {
+      "id": "sk-ubuntu-debian",
+      "name": "Unix (HP-Unix)",
+      "category": "Operating Systems",
+      "icon": "terminal",
+      "proficiency": 90,
+      "yearsOfExperience": 2,
+      "order": 2,
+      "visible": true
+    },
+    {
+      "id": "sk-kernel-tuning",
+      "name": "Linux Kernel & systemd Tuning",
+      "category": "Operating Systems",
+      "icon": "cpu",
+      "proficiency": 83,
+      "yearsOfExperience": 2,
+      "order": 3,
+      "visible": true
+    },
+    {
+      "id": "sk-aws",
+      "name": "Meghdoot",
+      "category": "Cloud Platforms",
+      "icon": "cloud",
+      "proficiency": 80,
+      "yearsOfExperience": 2,
+      "order": 4,
+      "visible": true
+    },
+    {
+      "id": "sk-gcp",
+      "name": "Google Cloud Platform (GKE, Cloud Run)",
+      "category": "Cloud Platforms",
+      "icon": "cloud",
+      "proficiency": 84,
+      "yearsOfExperience": 3,
+      "order": 5,
+      "visible": false
+    },
+    {
+      "id": "sk-azure",
+      "name": "Microsoft Azure (AKS, Virtual Networks)",
+      "category": "Cloud Platforms",
+      "icon": "cloud",
+      "proficiency": 80,
+      "yearsOfExperience": 2,
+      "order": 6,
+      "visible": false
+    },
+    {
+      "id": "sk-kubernetes",
+      "name": "Kubernetes & Helm",
+      "category": "DevOps Tools",
+      "icon": "layers",
+      "proficiency": 95,
+      "yearsOfExperience": 5,
+      "order": 7,
+      "visible": false
+    },
+    {
+      "id": "sk-docker",
+      "name": "Docker & Containerd",
+      "category": "DevOps Tools",
+      "icon": "server",
+      "proficiency": 96,
+      "yearsOfExperience": 6,
+      "order": 8,
+      "visible": false
+    },
+    {
+      "id": "sk-argocd",
+      "name": "ArgoCD & GitOps Workflows",
+      "category": "DevOps Tools",
+      "icon": "git-branch",
+      "proficiency": 90,
+      "yearsOfExperience": 4,
+      "order": 9,
+      "visible": false
+    },
+    {
+      "id": "sk-terraform",
+      "name": "Shell/Bash Scripting",
+      "category": "Automation & Scripting",
+      "icon": "file-code",
+      "proficiency": 91,
+      "yearsOfExperience": 2,
+      "order": 10,
+      "visible": true
+    },
+    {
+      "id": "sk-python",
+      "name": "Python",
+      "category": "Automation & Scripting",
+      "icon": "terminal",
+      "proficiency": 90,
+      "yearsOfExperience": 2,
+      "order": 11,
+      "visible": true
+    },
+    {
+      "id": "sk-bash-ansible",
+      "name": "Bash & Ansible Playbooks",
+      "category": "Automation & Scripting",
+      "icon": "terminal",
+      "proficiency": 93,
+      "yearsOfExperience": 6,
+      "order": 12,
+      "visible": false
+    },
+    {
+      "id": "sk-prometheus-grafana",
+      "name": "Prometheus & Grafana",
+      "category": "Monitoring & Logging",
+      "icon": "activity",
+      "proficiency": 87,
+      "yearsOfExperience": 2,
+      "order": 13,
+      "visible": true
+    },
+    {
+      "id": "sk-elk-loki",
+      "name": "OpenSearch / ELK & Grafana Loki",
+      "category": "Monitoring & Logging",
+      "icon": "activity",
+      "proficiency": 89,
+      "yearsOfExperience": 4,
+      "order": 14,
+      "visible": false
+    },
+    {
+      "id": "sk-otel",
+      "name": "OpenTelemetry & Jaeger Tracing",
+      "category": "Monitoring & Logging",
+      "icon": "activity",
+      "proficiency": 82,
+      "yearsOfExperience": 3,
+      "order": 15,
+      "visible": false
+    },
+    {
+      "id": "sk-postgres",
+      "name": "Oracle SQL",
+      "category": "Databases",
+      "icon": "database",
+      "proficiency": 90,
+      "yearsOfExperience": 2,
+      "order": 16,
+      "visible": true
+    },
+    {
+      "id": "sk-redis",
+      "name": "Redis Cluster & Sentinel",
+      "category": "Databases",
+      "icon": "database",
+      "proficiency": 88,
+      "yearsOfExperience": 4,
+      "order": 17,
+      "visible": false
+    },
+    {
+      "id": "sk-mongodb",
+      "name": "MongoDB Atlas & Replica Sets",
+      "category": "Databases",
+      "icon": "database",
+      "proficiency": 85,
+      "yearsOfExperience": 3,
+      "order": 18,
+      "visible": false
+    },
+    {
+      "id": "sk-dns-tls",
+      "name": "DNS, HTTPS, SFTP",
+      "category": "Networking",
+      "icon": "network",
+      "proficiency": 88,
+      "yearsOfExperience": 5,
+      "order": 19,
+      "visible": true
+    },
+    {
+      "id": "sk-nginx-envoy",
+      "name": "NGINX, Envoy & AWS ALB/NLB",
+      "category": "Networking",
+      "icon": "network",
+      "proficiency": 93,
+      "yearsOfExperience": 6,
+      "order": 20,
+      "visible": false
+    },
+    {
+      "id": "sk-github-actions",
+      "name": "Git, GitHub Enterprise & GitHub Actions",
+      "category": "Version Control",
+      "icon": "git-branch",
+      "proficiency": 96,
+      "yearsOfExperience": 6,
+      "order": 21,
+      "visible": false
+    },
+    {
+      "id": "sk-gitlab",
+      "name": "GitLab CI/CD & Container Registry",
+      "category": "Version Control",
+      "icon": "git-branch",
+      "proficiency": 87,
+      "yearsOfExperience": 4,
+      "order": 22,
+      "visible": false
+    },
+    {
+      "id": "sk-incident-sre",
+      "name": "L2/L3 Incident Triage, RCA & ITIL v4",
+      "category": "Application Support",
+      "icon": "headphones",
+      "proficiency": 88,
+      "yearsOfExperience": 2,
+      "order": 23,
+      "visible": true
+    },
+    {
+      "id": "sk-slo-chaos",
+      "name": "SLO/Error Budget Engineering & Chaos Testing",
+      "category": "Application Support",
+      "icon": "shield",
+      "proficiency": 90,
+      "yearsOfExperience": 2,
+      "order": 24,
+      "visible": true
+    }
+  ]
+}

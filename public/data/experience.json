@@ -1,0 +1,98 @@
+{
+  "items": [
+    {
+      "id": "exp-nexacloud",
+      "company": "Tata Consultancy Services",
+      "role": "Production / Application Support Engineer",
+      "employmentType": "Full-time",
+      "startDate": "2025-01",
+      "endDate": "Present",
+      "location": "Navi Mumbai, India",
+      "companyLogo": "nexacloud",
+      "summary": "L2 Production & Application Support Engineer for SBI Core Banking (TCS BaNCS), driving SLA-compliant incident resolution, SQL/PL-SQL debugging, and operational automation.",
+      "responsibilities": [
+        "L2 Application Support: Managed SBI Core Banking operations and resolved tickets within strict SLAs.",
+        "SQL & PL/SQL Debugging: Investigated transaction failures, data discrepancies, and financial data integrity.",
+        "Log & Error Analysis: Analyzed Linux/Unix logs, identified root causes, and prepared RCA reports.",
+        "Daily Operations & Validation: Performed health checks, release sanity checks, and EOD validations."
+      ],
+      "keyContributions": [
+        "Reduced Mean Time to Recovery (MTTR) by 64% (from 31 mins to 11 mins) by building event-driven Python/Shell self-healing runbooks.",
+        "Automated daily EOD batch validations and health checks across Linux/HP-Unix servers, cutting manual verification effort by 70%.",
+        "Improved incident triage turnaround by standardizing log analysis patterns and RCA documentation for recurring core banking alerts."
+      ],
+      "technologies": [
+        "Linux (RHEL)",
+        "Shell Scripting",
+        "SLAs Manage",
+        "ITIL v4.0",
+        "Unix (HP-Unix)",
+        "Autosys",
+        "Python",
+        "Oracle SQL"
+      ],
+      "order": 1,
+      "visible": true
+    },
+    {
+      "id": "exp-stratosphere",
+      "company": "StratoSphere Technologies",
+      "role": "Cloud & L2/L3 Production Support Engineer",
+      "employmentType": "Full-time",
+      "startDate": "2021-01",
+      "endDate": "2023-03",
+      "location": "Bengaluru, India",
+      "companyLogo": "stratosphere",
+      "summary": "Managed 24/7 enterprise SaaS production environments, database high availability, and CI/CD release automation.",
+      "responsibilities": [
+        "Owned L2/L3 production triage for high-volume B2B APIs handling 14,000+ requests per second during peak business hours.",
+        "Administered RHEL Linux fleets, NGINX ingress controllers, and PostgreSQL streaming replication clusters.",
+        "Partnered with core backend teams to resolve JVM memory leaks, connection pool exhaustion, and slow SQL queries."
+      ],
+      "keyContributions": [
+        "Achieved 99.97% annual platform availability across 18 consecutive months with zero P1 SLA breaches.",
+        "Automated repetitive L2 operational tickets using Ansible & Bash, eliminating 18+ hours of weekly manual engineering toil.",
+        "Built unified SLO dashboards in Grafana that reduced false-positive PagerDuty alerts by 52%."
+      ],
+      "technologies": [
+        "RHEL Linux",
+        "AWS",
+        "Docker",
+        "Ansible",
+        "NGINX",
+        "PostgreSQL",
+        "Redis",
+        "ELK Stack"
+      ],
+      "order": 2,
+      "visible": false
+    },
+    {
+      "id": "exp-veridian",
+      "company": "Sun Web Service",
+      "role": "Systems & Infrastructure Associate",
+      "employmentType": "Internship",
+      "startDate": "2024-07",
+      "endDate": "2024-12",
+      "location": "Kolkata, India",
+      "companyLogo": "veridian",
+      "summary": "Managed 24/7 production environments and database high availability.",
+      "responsibilities": [
+        "Application Monitoring & L1 Support: Monitored web applications, performed Linux server health checks, and handled initial incident troubleshooting.",
+        "Runbooks & SOPs: Created troubleshooting runbooks, documented SOPs, and prepared daily support reports."
+      ],
+      "keyContributions": [
+        "Standardized CIS benchmark hardening via Bash scripts across 120+ Linux servers, cutting audit remediation time by 70%.",
+        "Implemented automated SSL/TLS certificate expiry monitoring, completely eliminating certificate-related outages."
+      ],
+      "technologies": [
+        "Linux",
+        "Bash",
+        "Networking",
+        "Grafana"
+      ],
+      "order": 3,
+      "visible": true
+    }
+  ]
+}

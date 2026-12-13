@@ -1,0 +1,51 @@
+{
+  "items": [
+    {
+      "id": "ach-aws-sap",
+      "title": "AWS Certified Solutions Architect – Professional",
+      "organization": "Amazon Web Services (AWS)",
+      "date": "2024-08",
+      "badgeImage": "aws-sap",
+      "description": "Validated advanced expertise in designing distributed, fault-tolerant multi-account AWS architectures, hybrid networking, and cost-optimized enterprise migrations.",
+      "credentialId": "AWS-SAP-9482710",
+      "verificationUrl": "https://aws.amazon.com/verification",
+      "order": 1,
+      "visible": true
+    },
+    {
+      "id": "ach-cka",
+      "title": "Certified Kubernetes Administrator (CKA)",
+      "organization": "Cloud Native Computing Foundation (CNCF)",
+      "date": "2023-11",
+      "badgeImage": "cncf-cka",
+      "description": "Demonstrated hands-on proficiency in Kubernetes cluster architecture, RBAC security hardening, CNI networking, etcd backup/restore, and live cluster troubleshooting.",
+      "credentialId": "LF-CKA-2023-88412",
+      "verificationUrl": "https://www.cncf.io/certification/cka/",
+      "order": 2,
+      "visible": true
+    },
+    {
+      "id": "ach-terraform",
+      "title": "HashiCorp Certified: Terraform Associate (003)",
+      "organization": "HashiCorp",
+      "date": "2023-05",
+      "badgeImage": "hashicorp-tf",
+      "description": "Certified in Infrastructure as Code best practices, remote state locking, modular provisioning, and multi-cloud lifecycle automation.",
+      "credentialId": "HC-TF-003-51920",
+      "verificationUrl": "https://www.credly.com",
+      "order": 3,
+      "visible": true
+    },
+    {
+      "id": "ach-sre-excellence",
+      "title": "Zero-Downtime Peak Scale Excellence Award",
+      "organization": "NexaCloud Financial Systems",
+      "date": "2024-12",
+      "badgeImage": "award-sla",
+      "description": "Awarded for leading infrastructure readiness and automated chaos resilience ahead of annual peak transaction volume (3.4x baseline traffic) with 100% uptime.",
+      "credentialId": "NEXA-OPS-2024-Q4",
+      "order": 4,
+      "visible": true
+    }
+  ]
+}

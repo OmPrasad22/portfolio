@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "id": "edu-be-cs",
+      "degree": "Master of Computer Applications",
+      "institution": "Chandigarh University",
+      "university": "Chandigarh University",
+      "startYear": "2025",
+      "graduationYear": "2027",
+      "grade": "8.0 / 10.0 SGPA",
+      "description": "Specialized in Cloud, DevOps operations",
+      "order": 1,
+      "visible": true
+    },
+    {
+      "id": "edu-hsc",
+      "degree": "B.Sc. in Computer Science",
+      "institution": "Barrackpore Rastraguru Surendranath College",
+      "university": "West Bengal State University",
+      "startYear": "2021",
+      "graduationYear": "2024",
+      "grade": "9.02 / 10.0 CGPA",
+      "description": "Core focus on OS, Computer Networks, DBMS, Computer Fundamentals",
+      "order": 2,
+      "visible": true
+    }
+  ]
+}

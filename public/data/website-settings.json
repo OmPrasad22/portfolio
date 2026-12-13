@@ -1,0 +1,31 @@
+{
+  "siteTitle": "Om Prasad | Site Reliability Engineer",
+  "siteDescription": "Personal engineering portfolio of Om Prasad — SRE, and L2 Production Support Engineer.",
+  "brandLogoText": "OM.PRASAD",
+  "favicon": "/assets/profile/favicon.svg",
+  "ogImage": "/assets/profile/og-cover.svg",
+  "navigation": [
+    { "id": "nav-home", "label": "Home", "href": "#home", "visible": true },
+    { "id": "nav-about", "label": "About", "href": "#about", "visible": true },
+    { "id": "nav-skills", "label": "Skills", "href": "#skills", "visible": true },
+    { "id": "nav-experience", "label": "Experience", "href": "#experience", "visible": true },
+    { "id": "nav-projects", "label": "Projects", "href": "#projects", "visible": true },
+    { "id": "nav-achievements", "label": "Achievements", "href": "#achievements", "visible": true },
+    { "id": "nav-education", "label": "Education", "href": "#education", "visible": true },
+    { "id": "nav-contact", "label": "Contact", "href": "#contact", "visible": true }
+  ],
+  "sectionVisibility": {
+    "skills": true,
+    "experience": true,
+    "projects": true,
+    "achievements": true,
+    "education": true
+  },
+  "footerSummary": "Production/Application Support Engineer | Linux | SQL/PLSQL | Python",
+  "footerCtaTitle": "Let's Engineer Reliable Systems Together",
+  "footerCtaSubtitle": "Open to SRE and Production / Application Support Engineer opportunities. Reach out directly via email or connect on LinkedIn.",
+  "copyrightText": "© 2026 Om Prasad. Engineered with static JSON & Pages CMS GitOps.",
+  "cmsRepoUrl": "https://github.com/OmPrasad22/portfolio",
+  "cmsDashboardUrl": "https://app.pagescms.org/github/OmPrasad22/portfolio/main",
+  "dataVersion": "2026.12.13"
+}

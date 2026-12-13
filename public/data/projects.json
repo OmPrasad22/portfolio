@@ -1,26 +1,55 @@
 {
   "items": [
     {
-      "id": "proj-k8s-selfheal",
-      "title": "AegisK8s — Autonomous Incident Remediation Engine",
-      "shortDescription": "Event-driven Kubernetes remediation controller listening to Prometheus Alertmanager webhooks.",
-      "detailedDescription": "AegisK8s bridges observability and automated L2/L3 operations with policy-driven circuit breakers and diagnostic capture.",
+      "id": "proj-multi-region-iac",
+      "title": "TerraGrid — Multi-Region AWS EKS Landing Zone",
+      "thumbnail": "terragrid",
+      "shortDescription": "Production-grade modular Terraform blueprint provisioning active-active AWS EKS clusters with Cilium eBPF networking, Karpenter, and ArgoCD.",
+      "detailedDescription": "TerraGrid codifies an enterprise-ready cloud foundation in Terraform. Designed for zero-trust security and rapid disaster recovery, it provisions isolated VPC tiers, Transit Gateway peering, IRSA-scoped IAM roles, KMS envelope encryption, and bootstraps ArgoCD app-of-apps immediately post-apply.",
       "technologies": [
-        "Go",
-        "Kubernetes API",
-        "Prometheus",
-        "AWS S3",
-        "Helm"
+        "Terraform",
+        "AWS EKS",
+        "Cilium eBPF",
+        "Karpenter",
+        "ArgoCD",
+        "GitHub Actions"
       ],
       "keyFeatures": [
-        "Policy-driven circuit breakers preventing cascading restarts",
-        "Automatic pre-restart capture of diagnostic logs"
+        "Sub-18 minute full cluster bootstrap from bare AWS account to GitOps readiness",
+        "Cilium eBPF host-routing and Hubble network flow observability out of the box",
+        "Automated drift detection and Checkov/tfsec policy scanning in GitHub Actions",
+        "Multi-AZ Spot + On-Demand capacity balancing via Karpenter"
       ],
       "githubUrl": "https://github.com/OmPrasad22/portfolio",
       "liveUrl": "https://OmPrasad22.github.io/portfolio/",
+      "category": "Cloud & Infrastructure",
+      "featured": true,
+      "order": 2,
+      "visible": true
+    },
+    {
+      "id": "proj-slo-pulse",
+      "title": "PulseSLO — Error Budget & Burn-Rate Calculator",
+      "thumbnail": "pulseslo",
+      "shortDescription": "High-precision SLO telemetry exporter and multi-window burn-rate alerting generator for Prometheus and Thanos.",
+      "detailedDescription": "PulseSLO eliminates static threshold alert fatigue by translating service-level objectives into Google SRE multi-window, multi-burn-rate Prometheus recording and alerting rules. Includes a real-time error budget burn simulator for release engineering teams.",
+      "technologies": [
+        "Python",
+        "Prometheus",
+        "Thanos",
+        "Grafana",
+        "Docker",
+        "YAML"
+      ],
+      "keyFeatures": [
+        "Generates 1h/5m fast-burn and 6h/30m slow-burn alert rules from concise YAML specs",
+        "Live Grafana JSON dashboard provisioning for executive SLA reporting",
+        "Webhook integration to freeze non-critical CI/CD deployments when error budget < 10%"
+      ],
+      "githubUrl": "https://github.com/OmPrasad22/portfolio",
       "category": "Observability & SRE",
       "featured": true,
-      "order": 1,
+      "order": 3,
       "visible": true
     }
   ]

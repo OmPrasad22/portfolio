@@ -187,548 +187,41 @@ export interface PortfolioBundle {
 }
 
 // ============================================================================
-// 2. CENTRALIZED FALLBACK JSON DATA LAYER (Mirroring public/data/*.json)
+// 2. EMPTY SCHEMA DEFAULTS (Populated from public/data/*.json)
 // ============================================================================
 
-const CENTRALIZED_JSON_STORE: PortfolioBundle = {
+const EMPTY_PORTFOLIO_BUNDLE: PortfolioBundle = {
   profile: {
-    name: 'Om Prasad',
-    designation: 'Assistant Systems Engineer',
-    rotatingRoles: [
-      'Site Reliability Engineer',
-      'Linux (RHEL)',
-      'Oracle SQL',
-      'Unix (HP-Unix)',
-      'Production Support Engineer',
-      'Task Automation'
-    ],
-    introduction:
-      'Ensuring seamless application operations, troubleshooting critical production issues, maintaining system reliability, and delivering efficient incident resolution within strict SLAs.',
-    aboutExtended:
-      "Assistant System Engineer at TCS with 2 years of experience in production / application support for SBI's TCS BaNCS Core Banking Solution, skilled in Linux, SQL, PL/SQL, Shell scripting, Python, Oracle DB, Autosys, incident management, troubleshooting, log analysis, RCA, and automation, with a strong interest in DevOps operations, and process improvement.",
-    availabilityStatus: 'Available for Site Reliability Engineer',
-    location: 'Mumbai, India · Remote / Hybrid',
-    yearsExperience: '2 Years',
-    metrics: [
-      {
-        label: 'Production Uptime',
-        value: '99.99%',
-        detail: 'Sustained across all sites'
-      },
-      {
-        label: 'Mean Time to Recovery',
-        value: '< 11m',
-        detail: 'Reduced by 64% via automated runbooks'
-      },
-      {
-        label: 'Managed Workloads',
-        value: '55+',
-        detail: 'Production services & Batch Jobs'
-      }
-    ],
+    name: '',
+    designation: '',
+    rotatingRoles: [],
+    introduction: '',
+    aboutExtended: '',
+    availabilityStatus: '',
+    location: '',
+    yearsExperience: '',
+    metrics: [],
     profileImage: '/assets/profile/profile.png',
     resume: '/documents/resume.pdf',
     resumeFilename: 'Om_Prasad_Resume.pdf'
   },
-
-  skills: [
-    {
-      id: 'sk-linux-rhel',
-      name: 'Red Hat Enterprise Linux (RHEL)',
-      category: 'Operating Systems',
-      icon: 'terminal',
-      proficiency: 89,
-      yearsOfExperience: 2,
-      order: 1,
-      visible: true
-    },
-    {
-      id: 'sk-ubuntu-debian',
-      name: 'Unix (HP-Unix)',
-      category: 'Operating Systems',
-      icon: 'terminal',
-      proficiency: 90,
-      yearsOfExperience: 2,
-      order: 2,
-      visible: true
-    },
-    {
-      id: 'sk-kernel-tuning',
-      name: 'Linux Kernel & systemd Tuning',
-      category: 'Operating Systems',
-      icon: 'cpu',
-      proficiency: 83,
-      yearsOfExperience: 2,
-      order: 3,
-      visible: true
-    },
-    {
-      id: 'sk-aws',
-      name: 'Meghdoot',
-      category: 'Cloud Platforms',
-      icon: 'cloud',
-      proficiency: 80,
-      yearsOfExperience: 2,
-      order: 4,
-      visible: true
-    },
-    {
-      id: 'sk-gcp',
-      name: 'Google Cloud Platform (GKE, Cloud Run)',
-      category: 'Cloud Platforms',
-      icon: 'cloud',
-      proficiency: 84,
-      yearsOfExperience: 3,
-      order: 5,
-      visible: false
-    },
-    {
-      id: 'sk-azure',
-      name: 'Microsoft Azure (AKS, Virtual Networks)',
-      category: 'Cloud Platforms',
-      icon: 'cloud',
-      yearsOfExperience: 2,
-      order: 6,
-      visible: false
-    },
-    {
-      id: 'sk-kubernetes',
-      name: 'Kubernetes & Helm',
-      category: 'DevOps Tools',
-      icon: 'layers',
-      proficiency: 95,
-      yearsOfExperience: 5,
-      order: 7,
-      visible: false
-    },
-    {
-      id: 'sk-docker',
-      name: 'Docker & Containerd',
-      category: 'DevOps Tools',
-      icon: 'server',
-      proficiency: 96,
-      yearsOfExperience: 6,
-      order: 8,
-      visible: false
-    },
-    {
-      id: 'sk-argocd',
-      name: 'ArgoCD & GitOps Workflows',
-      category: 'DevOps Tools',
-      icon: 'git-branch',
-      proficiency: 90,
-      yearsOfExperience: 4,
-      order: 9,
-      visible: false
-    },
-    {
-      id: 'sk-terraform',
-      name: 'Shell/Bash Scripting',
-      category: 'Automation & Scripting',
-      icon: 'file-code',
-      proficiency: 91,
-      yearsOfExperience: 2,
-      order: 10,
-      visible: true
-    },
-    {
-      id: 'sk-python',
-      name: 'Python',
-      category: 'Automation & Scripting',
-      icon: 'terminal',
-      proficiency: 90,
-      yearsOfExperience: 2,
-      order: 11,
-      visible: true
-    },
-    {
-      id: 'sk-bash-ansible',
-      name: 'Bash & Ansible Playbooks',
-      category: 'Automation & Scripting',
-      icon: 'terminal',
-      proficiency: 93,
-      yearsOfExperience: 6,
-      order: 12,
-      visible: false
-    },
-    {
-      id: 'sk-prometheus-grafana',
-      name: 'Prometheus & Grafana',
-      category: 'Monitoring & Logging',
-      icon: 'activity',
-      proficiency: 87,
-      yearsOfExperience: 2,
-      order: 13,
-      visible: true
-    },
-    {
-      id: 'sk-elk-loki',
-      name: 'OpenSearch / ELK & Grafana Loki',
-      category: 'Monitoring & Logging',
-      icon: 'activity',
-      proficiency: 89,
-      yearsOfExperience: 4,
-      order: 14,
-      visible: false
-    },
-    {
-      id: 'sk-otel',
-      name: 'OpenTelemetry & Jaeger Tracing',
-      category: 'Monitoring & Logging',
-      icon: 'activity',
-      proficiency: 82,
-      yearsOfExperience: 3,
-      order: 15,
-      visible: false
-    },
-    {
-      id: 'sk-postgres',
-      name: 'Oracle SQL',
-      category: 'Databases',
-      icon: 'database',
-      proficiency: 90,
-      yearsOfExperience: 2,
-      order: 16,
-      visible: true
-    },
-    {
-      id: 'sk-redis',
-      name: 'Redis Cluster & Sentinel',
-      category: 'Databases',
-      icon: 'database',
-      proficiency: 88,
-      yearsOfExperience: 4,
-      order: 17,
-      visible: false
-    },
-    {
-      id: 'sk-mongodb',
-      name: 'MongoDB Atlas & Replica Sets',
-      category: 'Databases',
-      icon: 'database',
-      proficiency: 85,
-      yearsOfExperience: 3,
-      order: 18,
-      visible: false
-    },
-    {
-      id: 'sk-dns-tls',
-      name: 'DNS, HTTPS, SFTP',
-      category: 'Networking',
-      icon: 'network',
-      proficiency: 88,
-      yearsOfExperience: 5,
-      order: 19,
-      visible: true
-    },
-    {
-      id: 'sk-nginx-envoy',
-      name: 'NGINX, Envoy & AWS ALB/NLB',
-      category: 'Networking',
-      icon: 'network',
-      proficiency: 93,
-      yearsOfExperience: 6,
-      order: 20,
-      visible: false
-    },
-    {
-      id: 'sk-github-actions',
-      name: 'Git, GitHub Enterprise & GitHub Actions',
-      category: 'Version Control',
-      icon: 'git-branch',
-      proficiency: 96,
-      yearsOfExperience: 6,
-      order: 21,
-      visible: false
-    },
-    {
-      id: 'sk-gitlab',
-      name: 'GitLab CI/CD & Container Registry',
-      category: 'Version Control',
-      icon: 'git-branch',
-      proficiency: 87,
-      yearsOfExperience: 4,
-      order: 22,
-      visible: false
-    },
-    {
-      id: 'sk-incident-sre',
-      name: 'L2/L3 Incident Triage, RCA & ITIL v4',
-      category: 'Application Support',
-      icon: 'headphones',
-      proficiency: 88,
-      yearsOfExperience: 2,
-      order: 23,
-      visible: true
-    },
-    {
-      id: 'sk-slo-chaos',
-      name: 'SLO/Error Budget Engineering & Chaos Testing',
-      category: 'Application Support',
-      icon: 'shield',
-      proficiency: 90,
-      yearsOfExperience: 2,
-      order: 24,
-      visible: true
-    }
-  ],
-
-  experience: [
-    {
-      id: 'exp-nexacloud',
-      company: 'Tata Consultancy Services',
-      role: 'Production / Application Support Engineer',
-      employmentType: 'Full-time',
-      startDate: '2025-01',
-      endDate: 'Present',
-      location: 'Navi Mumbai, India',
-      companyLogo: 'nexacloud',
-      summary:
-        'L2 Production & Application Support Engineer for SBI Core Banking (TCS BaNCS), driving SLA-compliant incident resolution, SQL/PL-SQL debugging, and operational automation.',
-      responsibilities: [
-        'L2 Application Support: Managed SBI Core Banking operations and resolved tickets within strict SLAs.',
-        'SQL & PL/SQL Debugging: Investigated transaction failures, data discrepancies, and financial data integrity.',
-        'Log & Error Analysis: Analyzed Linux/Unix logs, identified root causes, and prepared RCA reports.',
-        'Daily Operations & Validation: Performed health checks, release sanity checks, and EOD validations.'
-      ],
-      keyContributions: [
-        'Reduced Mean Time to Recovery (MTTR) by 64% (from 31 mins to 11 mins) by building event-driven Python/Shell self-healing runbooks.',
-        'Automated daily EOD batch validations and health checks across Linux/HP-Unix servers, cutting manual verification effort by 70%.',
-        'Improved incident triage turnaround by standardizing log analysis patterns and RCA documentation for recurring core banking alerts.'
-      ],
-      technologies: [
-        'Linux (RHEL)',
-        'Shell Scripting',
-        'SLAs Manage',
-        'ITIL v4.0',
-        'Unix (HP-Unix)',
-        'Autosys',
-        'Python',
-        'Oracle SQL'
-      ],
-      order: 1,
-      visible: true
-    },
-    {
-      id: 'exp-stratosphere',
-      company: 'StratoSphere Technologies',
-      role: 'Cloud & L2/L3 Production Support Engineer',
-      employmentType: 'Full-time',
-      startDate: '2021-01',
-      endDate: '2023-03',
-      location: 'Bengaluru, India',
-      companyLogo: 'stratosphere',
-      summary:
-        'Managed 24/7 enterprise SaaS production environments, database high availability, and CI/CD release automation.',
-      responsibilities: [
-        'Owned L2/L3 production triage for high-volume B2B APIs handling 14,000+ requests per second during peak business hours.',
-        'Administered RHEL Linux fleets, NGINX ingress controllers, and PostgreSQL streaming replication clusters.',
-        'Partnered with core backend teams to resolve JVM memory leaks, connection pool exhaustion, and slow SQL queries.'
-      ],
-      keyContributions: [
-        'Achieved 99.97% annual platform availability across 18 consecutive months with zero P1 SLA breaches.',
-        'Automated repetitive L2 operational tickets using Ansible & Bash, eliminating 18+ hours of weekly manual engineering toil.',
-        'Built unified SLO dashboards in Grafana that reduced false-positive PagerDuty alerts by 52%.'
-      ],
-      technologies: ['RHEL Linux', 'AWS', 'Docker', 'Ansible', 'NGINX', 'PostgreSQL', 'Redis', 'ELK Stack'],
-      order: 2,
-      visible: false
-    },
-    {
-      id: 'exp-veridian',
-      company: 'Sun Web Service',
-      role: 'Systems & Infrastructure Associate',
-      employmentType: 'Internship',
-      startDate: '2024-07',
-      endDate: '2024-12',
-      location: 'Kolkata, India',
-      companyLogo: 'veridian',
-      summary: 'Managed 24/7 production environments and database high availability.',
-      responsibilities: [
-        'Application Monitoring & L1 Support: Monitored web applications, performed Linux server health checks, and handled initial incident troubleshooting.',
-        'Runbooks & SOPs: Created troubleshooting runbooks, documented SOPs, and prepared daily support reports.'
-      ],
-      keyContributions: [
-        'Standardized CIS benchmark hardening via Bash scripts across 120+ Linux servers, cutting audit remediation time by 70%.',
-        'Implemented automated SSL/TLS certificate expiry monitoring, completely eliminating certificate-related outages.'
-      ],
-      technologies: ['Linux', 'Bash', 'Networking', 'Grafana'],
-      order: 3,
-      visible: true
-    }
-  ],
-
-  projects: [
-    {
-      id: 'proj-k8s-selfheal',
-      title: 'AegisK8s — Autonomous Incident Remediation Engine',
-      thumbnail: 'aegis',
-      shortDescription:
-        'Event-driven Kubernetes remediation controller that listens to Prometheus Alertmanager webhooks and executes safe, audited auto-healing playbooks.',
-      detailedDescription:
-        'AegisK8s bridges observability and automated L2/L3 operations. When critical anomalies such as OOMKill loops, thread-pool deadlocks, or degraded upstream connections trigger Alertmanager webhooks, AegisK8s validates blast-radius guardrails, captures diagnostic heap/thread dumps to S3, performs targeted pod recycling or traffic shifting, and posts structured RCA timelines to Slack.',
-      technologies: ['Go', 'Kubernetes API', 'Prometheus', 'AWS S3', 'Helm', 'OpenTelemetry'],
-      keyFeatures: [
-        'Policy-driven circuit breakers preventing cascading restarts during regional outages',
-        'Automatic pre-restart capture of pprof profiles, thread dumps, and container logs',
-        'Immutable JSON audit trail committed for compliance and post-mortem review',
-        'Native Helm chart with RBAC least-privilege manifests'
-      ],
-      githubUrl: 'https://github.com/OmPrasad22/portfolio',
-      liveUrl: 'https://OmPrasad22.github.io/portfolio/',
-      category: 'Observability & SRE',
-      featured: true,
-      order: 1,
-      visible: true
-    },
-    {
-      id: 'proj-multi-region-iac',
-      title: 'TerraGrid — Multi-Region AWS EKS Landing Zone',
-      thumbnail: 'terragrid',
-      shortDescription:
-        'Production-grade modular Terraform blueprint provisioning active-active AWS EKS clusters with Cilium eBPF networking, Karpenter, and ArgoCD.',
-      detailedDescription:
-        'TerraGrid codifies an enterprise-ready cloud foundation in Terraform. Designed for zero-trust security and rapid disaster recovery, it provisions isolated VPC tiers, Transit Gateway peering, IRSA-scoped IAM roles, KMS envelope encryption, and bootstraps ArgoCD app-of-apps immediately post-apply.',
-      technologies: ['Terraform', 'AWS EKS', 'Cilium eBPF', 'Karpenter', 'ArgoCD', 'GitHub Actions'],
-      keyFeatures: [
-        'Sub-18 minute full cluster bootstrap from bare AWS account to GitOps readiness',
-        'Cilium eBPF host-routing and Hubble network flow observability out of the box',
-        'Automated drift detection and Checkov/tfsec policy scanning in GitHub Actions',
-        'Multi-AZ Spot + On-Demand capacity balancing via Karpenter'
-      ],
-      githubUrl: 'https://github.com/OmPrasad22/portfolio',
-      liveUrl: 'https://OmPrasad22.github.io/portfolio/',
-      category: 'Cloud & Infrastructure',
-      featured: true,
-      order: 2,
-      visible: true
-    },
-    {
-      id: 'proj-slo-pulse',
-      title: 'PulseSLO — Error Budget & Burn-Rate Calculator',
-      thumbnail: 'pulseslo',
-      shortDescription:
-        'High-precision SLO telemetry exporter and multi-window burn-rate alerting generator for Prometheus and Thanos.',
-      detailedDescription:
-        'PulseSLO eliminates static threshold alert fatigue by translating service-level objectives into Google SRE multi-window, multi-burn-rate Prometheus recording and alerting rules. Includes a real-time error budget burn simulator for release engineering teams.',
-      technologies: ['Python', 'Prometheus', 'Thanos', 'Grafana', 'Docker', 'YAML'],
-      keyFeatures: [
-        'Generates 1h/5m fast-burn and 6h/30m slow-burn alert rules from concise YAML specs',
-        'Live Grafana JSON dashboard provisioning for executive SLA reporting',
-        'Webhook integration to freeze non-critical CI/CD deployments when error budget < 10%'
-      ],
-      githubUrl: 'https://github.com/OmPrasad22/portfolio',
-      category: 'Observability & SRE',
-      featured: true,
-      order: 3,
-      visible: true
-    }
-  ],
-
-  achievements: [
-    {
-      id: 'ach-aws-sap',
-      title: 'AWS Certified Solutions Architect – Professional',
-      organization: 'Amazon Web Services (AWS)',
-      date: '2024-08',
-      badgeImage: 'aws-sap',
-      description:
-        'Validated advanced expertise in designing distributed, fault-tolerant multi-account AWS architectures, hybrid networking, and cost-optimized enterprise migrations.',
-      credentialId: 'AWS-SAP-9482710',
-      verificationUrl: 'https://aws.amazon.com/verification',
-      order: 1,
-      visible: true
-    },
-    {
-      id: 'ach-cka',
-      title: 'Certified Kubernetes Administrator (CKA)',
-      organization: 'Cloud Native Computing Foundation (CNCF)',
-      date: '2023-11',
-      badgeImage: 'cncf-cka',
-      description:
-        'Demonstrated hands-on proficiency in Kubernetes cluster architecture, RBAC security hardening, CNI networking, etcd backup/restore, and live cluster troubleshooting.',
-      credentialId: 'LF-CKA-2023-88412',
-      verificationUrl: 'https://www.cncf.io/certification/cka/',
-      order: 2,
-      visible: true
-    },
-    {
-      id: 'ach-terraform',
-      title: 'HashiCorp Certified: Terraform Associate (003)',
-      organization: 'HashiCorp',
-      date: '2023-05',
-      badgeImage: 'hashicorp-tf',
-      description:
-        'Certified in Infrastructure as Code best practices, remote state locking, modular provisioning, and multi-cloud lifecycle automation.',
-      credentialId: 'HC-TF-003-51920',
-      verificationUrl: 'https://www.credly.com',
-      order: 3,
-      visible: true
-    },
-    {
-      id: 'ach-sre-excellence',
-      title: 'Zero-Downtime Peak Scale Excellence Award',
-      organization: 'NexaCloud Financial Systems',
-      date: '2024-12',
-      badgeImage: 'award-sla',
-      description:
-        'Awarded for leading infrastructure readiness and automated chaos resilience ahead of annual peak transaction volume (3.4x baseline traffic) with 100% uptime.',
-      credentialId: 'NEXA-OPS-2024-Q4',
-      order: 4,
-      visible: true
-    }
-  ],
-
-  education: [
-    {
-      id: 'edu-be-cs',
-      degree: 'Master of Computer Applications',
-      institution: 'Chandigarh University',
-      university: 'Chandigarh University',
-      startYear: '2025',
-      graduationYear: '2027',
-      grade: '8.0 / 10.0 SGPA',
-      description: 'Specialized in Cloud, DevOps operations',
-      order: 1,
-      visible: true
-    },
-    {
-      id: 'edu-hsc',
-      degree: 'B.Sc. in Computer Science',
-      institution: 'Barrackpore Rastraguru Surendranath College',
-      university: 'West Bengal State University',
-      startYear: '2021',
-      graduationYear: '2024',
-      grade: '9.02 / 10.0 CGPA',
-      description: 'Core focus on OS, Computer Networks, DBMS, Computer Fundamentals',
-      order: 2,
-      visible: true
-    }
-  ],
-
+  skills: [],
+  experience: [],
+  projects: [],
+  achievements: [],
+  education: [],
   socialLinks: {
-    email: 'prasad.om.work@gmail.com',
-    linkedin: 'https://www.linkedin.com/in/om-prasad-5b427523b/',
-    github: 'https://github.com/OmPrasad22'
+    email: '',
+    linkedin: '',
+    github: ''
   },
-
   settings: {
-    siteTitle: 'Om Prasad | Site Reliability Engineer',
-    siteDescription:
-      'Personal engineering portfolio of Om Prasad — SRE, and L2 Production Support Engineer.',
-    brandLogoText: 'OM.PRASAD',
-    favicon: '/assets/profile/favicon.svg',
-    ogImage: '/assets/profile/og-cover.svg',
-    navigation: [
-      { id: 'nav-home', label: 'Home', href: '#home', visible: true },
-      { id: 'nav-about', label: 'About', href: '#about', visible: true },
-      { id: 'nav-skills', label: 'Skills', href: '#skills', visible: true },
-      { id: 'nav-experience', label: 'Experience', href: '#experience', visible: true },
-      { id: 'nav-projects', label: 'Projects', href: '#projects', visible: true },
-      { id: 'nav-achievements', label: 'Achievements', href: '#achievements', visible: true },
-      { id: 'nav-education', label: 'Education', href: '#education', visible: true },
-      { id: 'nav-contact', label: 'Contact', href: '#contact', visible: true }
-    ],
+    siteTitle: '',
+    siteDescription: '',
+    brandLogoText: '',
+    favicon: '',
+    ogImage: '',
+    navigation: [],
     sectionVisibility: {
       skills: true,
       experience: true,
@@ -736,20 +229,28 @@ const CENTRALIZED_JSON_STORE: PortfolioBundle = {
       achievements: true,
       education: true
     },
-    footerSummary:
-      'Production/Application Support Engineer | Linux | SQL/PLSQL | Python',
-    footerCtaTitle: "Let's Engineer Reliable Systems Together",
-    footerCtaSubtitle:
-      'Open to SRE and Production / Application Support Engineer opportunities. Reach out directly via email or connect on LinkedIn.',
-    copyrightText: '© 2026 Om Prasad. Engineered with static JSON & Pages CMS GitOps.',
-    cmsRepoUrl: 'https://github.com/OmPrasad22/portfolio',
-    cmsDashboardUrl: 'https://app.pagescms.org/github/OmPrasad22/portfolio/main',
-    dataVersion: '2026.12.13'
+    footerSummary: '',
+    footerCtaTitle: '',
+    footerCtaSubtitle: '',
+    copyrightText: '',
+    cmsRepoUrl: '',
+    cmsDashboardUrl: '',
+    dataVersion: ''
   }
 };
 
+function getInitials(name: string): string {
+  const parts = (name || '').trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'OP';
+  return parts
+    .map((part) => part[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+}
+
 // ============================================================================
-// 3. RUNTIME VALIDATION & DATA LOADER (Mirroring src/utils/dataLoader.ts)
+// 3. RUNTIME VALIDATION & DATA LOADER (public/data/*.json)
 // ============================================================================
 
 function resolveRepositoryAssetPath(path: string, version?: string): string {
@@ -779,7 +280,7 @@ function resolveRepositoryAssetPath(path: string, version?: string): string {
 }
 
 function normalizePortfolioData(raw: Partial<PortfolioBundle>): PortfolioBundle {
-  const fallback = CENTRALIZED_JSON_STORE;
+  const fallback = EMPTY_PORTFOLIO_BUNDLE;
   const safeSort = <T extends { order?: number; visible?: boolean }>(items: T[]): T[] =>
     [...(items || [])]
       .filter((item) => item && item.visible !== false)
@@ -788,14 +289,10 @@ function normalizePortfolioData(raw: Partial<PortfolioBundle>): PortfolioBundle 
   const mergedProfile: ProfileData = {
     ...fallback.profile,
     ...(raw.profile || {}),
-    metrics:
-      Array.isArray(raw.profile?.metrics) && raw.profile.metrics.length > 0
-        ? raw.profile.metrics
-        : fallback.profile.metrics,
-    rotatingRoles:
-      Array.isArray(raw.profile?.rotatingRoles) && raw.profile.rotatingRoles.length > 0
-        ? raw.profile.rotatingRoles
-        : [raw.profile?.designation || fallback.profile.designation]
+    metrics: Array.isArray(raw.profile?.metrics) ? raw.profile.metrics : fallback.profile.metrics,
+    rotatingRoles: Array.isArray(raw.profile?.rotatingRoles)
+      ? raw.profile.rotatingRoles
+      : fallback.profile.rotatingRoles
   };
 
   const mergedSettings: WebsiteSettingsData = {
@@ -828,7 +325,7 @@ function normalizePortfolioData(raw: Partial<PortfolioBundle>): PortfolioBundle 
 
 async function loadCentralizedPortfolioData(): Promise<{
   data: PortfolioBundle;
-  sourceMode: 'github-pages-json' | 'bundled-json-layer';
+  sourceMode: 'github-pages-json' | 'empty-json-schema';
 }> {
   const endpoints = [
     'profile.json',
@@ -841,8 +338,7 @@ async function loadCentralizedPortfolioData(): Promise<{
     'website-settings.json'
   ];
 
-  // First check website-settings.json so CMS-updated dataVersion busts asset & JSON caches
-  let version = CENTRALIZED_JSON_STORE.settings.dataVersion;
+  let version = '';
   try {
     const settingsProbe = await fetch(resolveRepositoryAssetPath('/data/website-settings.json'), {
       headers: { Accept: 'application/json' }
@@ -854,13 +350,13 @@ async function loadCentralizedPortfolioData(): Promise<{
       }
     }
   } catch {
-    // Use fallback version
+    // Proceed without version query param
   }
 
   try {
     const responses = await Promise.all(
       endpoints.map((file) =>
-        fetch(resolveRepositoryAssetPath(`/data/${file}`, version), {
+        fetch(resolveRepositoryAssetPath(`/data/${file}`, version || undefined), {
           headers: { Accept: 'application/json' }
         })
       )
@@ -900,12 +396,12 @@ async function loadCentralizedPortfolioData(): Promise<{
       };
     }
   } catch {
-    // Falls back to bundled JSON layer in local/preview environments without /data/*.json
+    // Falls back to empty schema when JSON endpoints are unreachable
   }
 
   return {
-    data: normalizePortfolioData(CENTRALIZED_JSON_STORE),
-    sourceMode: 'bundled-json-layer'
+    data: normalizePortfolioData(EMPTY_PORTFOLIO_BUNDLE),
+    sourceMode: 'empty-json-schema'
   };
 }
 
@@ -1068,8 +564,174 @@ async function triggerResumePdfDownload(bundle: PortfolioBundle, onStatus?: (msg
 }
 
 // ============================================================================
-// 5. PERMITTED SOCIAL ICONS COMPONENT (EMAIL, LINKEDIN, GITHUB)
+// 5. BRAND LOGO BADGE (Shows profile image once loaded, else OP)
 // ============================================================================
+
+const BrandLogoMark: React.FC<{
+  name: string;
+  profileImage?: string;
+  dataVersion?: string;
+  sizeClass: string;
+  innerRadiusClass: string;
+  textSizeClass: string;
+}> = ({ name, profileImage, dataVersion, sizeClass, innerRadiusClass, textSizeClass }) => {
+  const [imgLoaded, setImgLoaded] = useState(false);
+  const [imgFailed, setImgFailed] = useState(false);
+
+  const src = resolveRepositoryAssetPath(
+    profileImage || '/assets/profile/profile.png',
+    dataVersion
+  );
+
+  useEffect(() => {
+    setImgLoaded(false);
+    setImgFailed(false);
+  }, [src]);
+
+  const showPhoto = Boolean(src) && !imgFailed;
+
+  return (
+    <div className={`${sizeClass} rounded-xl bg-gradient-to-br from-[#5B8CFF] to-[#8B7CFF] p-[1px] shadow-md shadow-[#5B8CFF]/20 shrink-0`}>
+      <div className={`relative w-full h-full ${innerRadiusClass} bg-[#080B12] flex items-center justify-center overflow-hidden`}>
+        {showPhoto && (
+          <img
+            src={src}
+            alt={`${name || 'OP'} logo`}
+            onLoad={() => setImgLoaded(true)}
+            onError={() => {
+              setImgFailed(true);
+              setImgLoaded(false);
+            }}
+            className={`w-full h-full object-cover transition-opacity duration-200 ${
+              imgLoaded ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+        )}
+        {(!showPhoto || !imgLoaded) && (
+          <span className={`font-mono font-bold ${textSizeClass} text-[#F1F5F9]`}>
+            {getInitials(name)}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// ============================================================================
+// 6. PERMITTED SOCIAL ICONS COMPONENT (EMAIL, LINKEDIN, GITHUB)
+// ============================================================================
+
+const HeaderAnimatedLogo: React.FC<{
+  name: string;
+  profileImage?: string;
+  dataVersion?: string;
+}> = ({ name, profileImage, dataVersion }) => {
+  const [imgLoaded, setImgLoaded] = useState(false);
+  const [imgFailed, setImgFailed] = useState(false);
+  const [showMonogram, setShowMonogram] = useState(false);
+  const [hoverFlip, setHoverFlip] = useState(false);
+
+  const src = resolveRepositoryAssetPath(
+    profileImage || '/assets/profile/profile.png',
+    dataVersion
+  );
+
+  useEffect(() => {
+    setImgLoaded(false);
+    setImgFailed(false);
+    setShowMonogram(false);
+  }, [src]);
+
+  useEffect(() => {
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion) {
+      setShowMonogram(false);
+      return;
+    }
+
+    let returnTimerId: ReturnType<typeof setTimeout> | null = null;
+    let isCancelled = false;
+
+    const cycleIntervalId = setInterval(() => {
+      if (isCancelled) return;
+      setShowMonogram(true);
+
+      if (returnTimerId) clearTimeout(returnTimerId);
+      returnTimerId = setTimeout(() => {
+        if (!isCancelled) {
+          setShowMonogram(false);
+        }
+      }, 2000);
+    }, 4000);
+
+    return () => {
+      isCancelled = true;
+      clearInterval(cycleIntervalId);
+      if (returnTimerId) clearTimeout(returnTimerId);
+    };
+  }, []);
+
+  const canShowPhoto = Boolean(src) && !imgFailed && imgLoaded;
+  const initials = getInitials(name);
+  const isFlippedToOp = hoverFlip || showMonogram || !canShowPhoto;
+
+  return (
+    <span
+      onMouseEnter={() => setHoverFlip(true)}
+      onMouseLeave={() => setHoverFlip(false)}
+      style={{ perspective: '600px' }}
+      className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#5B8CFF] to-[#8B7CFF] p-[1px] shadow-md shadow-[#5B8CFF]/20 shrink-0 inline-block"
+    >
+      <span
+        style={{
+          transformStyle: 'preserve-3d',
+          transform: isFlippedToOp ? 'rotateY(180deg)' : 'rotateY(0deg)'
+        }}
+        className="relative block w-full h-full rounded-[11px] bg-[#080B12] transition-transform duration-500 motion-reduce:transition-none"
+      >
+        {/* Front face (default): Profile image */}
+        <span
+          style={{ backfaceVisibility: 'hidden' }}
+          className="absolute inset-0 flex items-center justify-center overflow-hidden rounded-[11px]"
+        >
+          <img
+            src={src}
+            alt={`${name || 'OP'} logo`}
+            onLoad={() => setImgLoaded(true)}
+            onError={() => {
+              setImgFailed(true);
+              setImgLoaded(false);
+            }}
+            className={`w-full h-full object-cover transition-all duration-500 ease-out motion-reduce:transition-none ${
+              canShowPhoto
+                ? 'opacity-100 translate-x-0'
+                : 'opacity-0 translate-x-2'
+            }`}
+          />
+          {!canShowPhoto && (
+            <span className="font-mono font-bold text-sm text-[#F1F5F9]">
+              {initials}
+            </span>
+          )}
+        </span>
+
+        {/* Back face: OP monogram */}
+        <span
+          style={{
+            backfaceVisibility: 'hidden',
+            transform: 'rotateY(180deg)'
+          }}
+          className="absolute inset-0 flex items-center justify-center font-mono font-bold text-sm text-[#F1F5F9] rounded-[11px] bg-[#080B12]"
+        >
+          {initials}
+        </span>
+      </span>
+    </span>
+  );
+};
 
 const PermittedSocialIcons: React.FC<{
   socialLinks: SocialLinksData;
@@ -1081,58 +743,64 @@ const PermittedSocialIcons: React.FC<{
 
   return (
     <div className="flex flex-wrap items-center gap-2.5" role="group" aria-label="Contact and social profiles">
-      <a
-        href={`mailto:${socialLinks.email}`}
-        aria-label={`Send email to ${socialLinks.email}`}
-        className={`group inline-flex items-center justify-center rounded-xl border border-[#263247] bg-[#121826]/90 text-[#94A3B8] hover:text-[#F1F5F9] hover:border-[#5B8CFF]/60 hover:bg-[#192235] transition-all duration-200 hover:-translate-y-0.5 shadow-sm ${btnPadding}`}
-      >
-        <Mail className={`${iconDim} text-[#5B8CFF] transition-transform duration-200 group-hover:scale-110`} />
-        {showLabels && <span className="text-xs font-medium text-[#F1F5F9]">Email</span>}
-      </a>
-
-      <a
-        href={socialLinks.linkedin}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Open LinkedIn profile in new tab"
-        className={`group inline-flex items-center justify-center rounded-xl border border-[#263247] bg-[#121826]/90 text-[#94A3B8] hover:text-[#F1F5F9] hover:border-[#5B8CFF]/60 hover:bg-[#192235] transition-all duration-200 hover:-translate-y-0.5 shadow-sm ${btnPadding}`}
-      >
-        <svg
-          className={`${iconDim} fill-current text-[#5B8CFF] transition-transform duration-200 group-hover:scale-110`}
-          viewBox="0 0 24 24"
-          aria-hidden="true"
+      {socialLinks.email && (
+        <a
+          href={`mailto:${socialLinks.email}`}
+          aria-label={`Send email to ${socialLinks.email}`}
+          className={`group inline-flex items-center justify-center rounded-xl border border-[#263247] bg-[#121826]/90 text-[#94A3B8] hover:text-[#F1F5F9] hover:border-[#5B8CFF]/60 hover:bg-[#192235] transition-all duration-200 hover:-translate-y-0.5 shadow-sm ${btnPadding}`}
         >
-          <path d="M19 3A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3H19M18.5 18.5V13.2A3.26 3.26 0 0 0 15.24 9.94C14.39 9.94 13.4 10.46 12.92 11.24V10.13H10.13V18.5H12.92V13.57C12.92 12.8 13.54 12.17 14.31 12.17A1.4 1.4 0 0 1 15.71 13.57V18.5H18.5M6.88 8.56A1.68 1.68 0 0 0 8.56 6.88C8.56 5.95 7.81 5.19 6.88 5.19A1.69 1.69 0 0 0 5.19 6.88C5.19 7.81 5.95 8.56 6.88 8.56M8.27 18.5V10.13H5.5V18.5H8.27Z" />
-        </svg>
-        {showLabels && <span className="text-xs font-medium text-[#F1F5F9]">LinkedIn</span>}
-      </a>
+          <Mail className={`${iconDim} text-[#5B8CFF] transition-transform duration-200 group-hover:scale-110`} />
+          {showLabels && <span className="text-xs font-medium text-[#F1F5F9]">Email</span>}
+        </a>
+      )}
 
-      <a
-        href={socialLinks.github}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Open GitHub profile in new tab"
-        className={`group inline-flex items-center justify-center rounded-xl border border-[#263247] bg-[#121826]/90 text-[#94A3B8] hover:text-[#F1F5F9] hover:border-[#8B7CFF]/60 hover:bg-[#192235] transition-all duration-200 hover:-translate-y-0.5 shadow-sm ${btnPadding}`}
-      >
-        <svg
-          className={`${iconDim} fill-current text-[#F1F5F9] transition-transform duration-200 group-hover:scale-110`}
-          viewBox="0 0 24 24"
-          aria-hidden="true"
+      {socialLinks.linkedin && (
+        <a
+          href={socialLinks.linkedin}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Open LinkedIn profile in new tab"
+          className={`group inline-flex items-center justify-center rounded-xl border border-[#263247] bg-[#121826]/90 text-[#94A3B8] hover:text-[#F1F5F9] hover:border-[#5B8CFF]/60 hover:bg-[#192235] transition-all duration-200 hover:-translate-y-0.5 shadow-sm ${btnPadding}`}
         >
-          <path
-            fillRule="evenodd"
-            clipRule="evenodd"
-            d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
-          />
-        </svg>
-        {showLabels && <span className="text-xs font-medium text-[#F1F5F9]">GitHub</span>}
-      </a>
+          <svg
+            className={`${iconDim} fill-current text-[#5B8CFF] transition-transform duration-200 group-hover:scale-110`}
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path d="M19 3A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3H19M18.5 18.5V13.2A3.26 3.26 0 0 0 15.24 9.94C14.39 9.94 13.4 10.46 12.92 11.24V10.13H10.13V18.5H12.92V13.57C12.92 12.8 13.54 12.17 14.31 12.17A1.4 1.4 0 0 1 15.71 13.57V18.5H18.5M6.88 8.56A1.68 1.68 0 0 0 8.56 6.88C8.56 5.95 7.81 5.19 6.88 5.19A1.69 1.69 0 0 0 5.19 6.88C5.19 7.81 5.95 8.56 6.88 8.56M8.27 18.5V10.13H5.5V18.5H8.27Z" />
+          </svg>
+          {showLabels && <span className="text-xs font-medium text-[#F1F5F9]">LinkedIn</span>}
+        </a>
+      )}
+
+      {socialLinks.github && (
+        <a
+          href={socialLinks.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Open GitHub profile in new tab"
+          className={`group inline-flex items-center justify-center rounded-xl border border-[#263247] bg-[#121826]/90 text-[#94A3B8] hover:text-[#F1F5F9] hover:border-[#8B7CFF]/60 hover:bg-[#192235] transition-all duration-200 hover:-translate-y-0.5 shadow-sm ${btnPadding}`}
+        >
+          <svg
+            className={`${iconDim} fill-current text-[#F1F5F9] transition-transform duration-200 group-hover:scale-110`}
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path
+              fillRule="evenodd"
+              clipRule="evenodd"
+              d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
+            />
+          </svg>
+          {showLabels && <span className="text-xs font-medium text-[#F1F5F9]">GitHub</span>}
+        </a>
+      )}
     </div>
   );
 };
 
 // ============================================================================
-// 6. PROFILE CARD & ARCHITECTURE ILLUSTRATIONS
+// 7. PROFILE CARD & ARCHITECTURE ILLUSTRATIONS
 // ============================================================================
 
 const ProfileArchitectureIllustration: React.FC<{
@@ -1315,7 +983,7 @@ const ProjectArchitectureThumbnail: React.FC<{ variant: string; title: string }>
 };
 
 // ============================================================================
-// 7. PAGES CMS CONFIG REFERENCE (Matches .pages.yml at Repository Root)
+// 8. PAGES CMS CONFIG REFERENCE (Matches .pages.yml at Repository Root)
 // ============================================================================
 
 const PAGES_CMS_YAML = `# .pages.yml — GitHub-Backed Pages CMS Configuration
@@ -1650,7 +1318,7 @@ const CmsArchitectureModal: React.FC<{
 };
 
 // ============================================================================
-// 8. PROJECT DETAILS MODAL
+// 9. PROJECT DETAILS MODAL
 // ============================================================================
 
 const ProjectDetailsModal: React.FC<{
@@ -1735,14 +1403,16 @@ const ProjectDetailsModal: React.FC<{
           </div>
 
           <div className="pt-4 border-t border-[#263247] flex flex-wrap items-center gap-3">
-            <a
-              href={project.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#192235] hover:bg-[#232F47] text-[#F1F5F9] border border-[#263247] text-sm font-medium transition-colors"
-            >
-              <span>Source Repository</span>
-            </a>
+            {project.githubUrl && (
+              <a
+                href={project.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#192235] hover:bg-[#232F47] text-[#F1F5F9] border border-[#263247] text-sm font-medium transition-colors"
+              >
+                <span>Source Repository</span>
+              </a>
+            )}
             {project.liveUrl && (
               <a
                 href={project.liveUrl}
@@ -1762,7 +1432,7 @@ const ProjectDetailsModal: React.FC<{
 };
 
 // ============================================================================
-// 9. ICON HELPER FOR SKILL CATEGORIES
+// 10. ICON HELPER FOR SKILL CATEGORIES
 // ============================================================================
 
 const renderSkillIcon = (iconKey: string) => {
@@ -1796,15 +1466,15 @@ const renderSkillIcon = (iconKey: string) => {
 };
 
 // ============================================================================
-// 10. MAIN APPLICATION COMPONENT
+// 11. MAIN APPLICATION COMPONENT
 // ============================================================================
 
 export function App() {
   const [bundle, setBundle] = useState<PortfolioBundle>(() =>
-    normalizePortfolioData(CENTRALIZED_JSON_STORE)
+    normalizePortfolioData(EMPTY_PORTFOLIO_BUNDLE)
   );
-  const [sourceMode, setSourceMode] = useState<'github-pages-json' | 'bundled-json-layer'>(
-    'bundled-json-layer'
+  const [sourceMode, setSourceMode] = useState<'github-pages-json' | 'empty-json-schema'>(
+    'empty-json-schema'
   );
   const [activeSection, setActiveSection] = useState<string>('home');
   const [isScrolled, setIsScrolled] = useState<boolean>(false);
@@ -1975,6 +1645,7 @@ export function App() {
   };
 
   const handleCopyEmail = () => {
+    if (!bundle.socialLinks.email) return;
     navigator.clipboard.writeText(bundle.socialLinks.email);
     setCopiedEmail(true);
     triggerToast(`Copied ${bundle.socialLinks.email}`);
@@ -2024,19 +1695,16 @@ export function App() {
               }}
               className="flex items-center gap-2.5 group focus:outline-none"
             >
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#5B8CFF] to-[#8B7CFF] p-[1px] shadow-md shadow-[#5B8CFF]/20">
-                <div className="w-full h-full rounded-[11px] bg-[#080B12] flex items-center justify-center font-mono font-bold text-sm text-[#F1F5F9] group-hover:bg-[#121826] transition-colors">
-                  {profile.name
-                    .split(' ')
-                    .map((part) => part[0])
-                    .join('')
-                    .slice(0, 2)
-                    .toUpperCase()}
-                </div>
-              </div>
-              <span className="font-mono font-semibold text-sm sm:text-base tracking-tight text-[#F1F5F9]">
-                {settings.brandLogoText}
-              </span>
+              <HeaderAnimatedLogo
+                name={profile.name}
+                profileImage={profile.profileImage}
+                dataVersion={settings.dataVersion}
+              />
+              {settings.brandLogoText && (
+                <span className="font-mono font-semibold text-sm sm:text-base tracking-tight text-[#F1F5F9]">
+                  {settings.brandLogoText}
+                </span>
+              )}
             </a>
 
             <nav className="hidden lg:flex items-center gap-1" aria-label="Primary Navigation">
@@ -2148,13 +1816,13 @@ export function App() {
                   </p>
                 </div>
 
-                <div className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl border border-[#263247] bg-[#0D111B] font-mono text-xs sm:text-sm">
-                  <span className="text-[#5B8CFF]">$ role --active</span>
-                  <span className="text-[#F1F5F9] font-semibold">
-                    {typedText}
-                    <span className="inline-block w-2 h-4 ml-1 align-middle bg-[#8B7CFF] animate-pulse" />
-                  </span>
-                </div>
+                  <div className="inline-flex items-center gap-2.5 h-10 px-4 rounded-xl border border-[#263247] bg-[#0D111B] font-mono text-xs sm:text-sm whitespace-nowrap">
+                    <span className="text-[#5B8CFF] leading-none">$ role --active</span>
+                    <span className="text-[#F1F5F9] font-semibold leading-none inline-flex items-center">
+                      <span>{typedText}</span>
+                      <span className="inline-block w-2 h-3.5 ml-1 bg-[#8B7CFF] animate-pulse" />
+                    </span>
+                  </div>
 
                 <p className="text-base sm:text-lg text-[#94A3B8] leading-relaxed max-w-2xl">
                   {profile.introduction}
@@ -2765,58 +2433,59 @@ export function App() {
                   06 // Direct Engineering Contact
                 </span>
                 <h2 className="text-2xl sm:text-4xl font-bold text-[#F1F5F9] tracking-tight">
-                  {settings.footerCtaTitle || "Let's Engineer Reliable Systems Together"}
+                  {settings.footerCtaTitle}
                 </h2>
                 <p className="text-sm sm:text-base text-[#94A3B8] leading-relaxed">
-                  {settings.footerCtaSubtitle ||
-                    'Open to SRE and Production / Application Support Engineer opportunities.'}
+                  {settings.footerCtaSubtitle}
                 </p>
               </div>
 
-              <div className="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-3 shrink-0">
-                <a
-                  href={`mailto:${socialLinks.email}`}
-                  className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#5B8CFF] hover:bg-[#4A7DF2] text-[#080B12] font-semibold text-sm transition-all shadow-lg shadow-[#5B8CFF]/20"
-                >
-                  <Mail className="w-4 h-4" />
-                  <span>{socialLinks.email}</span>
-                </a>
-                <button
-                  onClick={handleCopyEmail}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-[#263247] bg-[#121826] hover:bg-[#192235] text-xs font-mono text-[#94A3B8] hover:text-[#F1F5F9] transition-colors cursor-pointer"
-                >
-                  {copiedEmail ? (
-                    <>
-                      <Check className="w-3.5 h-3.5 text-emerald-400" />
-                      <span className="text-emerald-400">Email Copied to Clipboard</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-3.5 h-3.5" />
-                      <span>Copy Email Address</span>
-                    </>
-                  )}
-                </button>
-              </div>
+              {socialLinks.email && (
+                <div className="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-3 shrink-0">
+                  <a
+                    href={`mailto:${socialLinks.email}`}
+                    className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#5B8CFF] hover:bg-[#4A7DF2] text-[#080B12] font-semibold text-sm transition-all shadow-lg shadow-[#5B8CFF]/20"
+                  >
+                    <Mail className="w-4 h-4" />
+                    <span>{socialLinks.email}</span>
+                  </a>
+                  <button
+                    onClick={handleCopyEmail}
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-[#263247] bg-[#121826] hover:bg-[#192235] text-xs font-mono text-[#94A3B8] hover:text-[#F1F5F9] transition-colors cursor-pointer"
+                  >
+                    {copiedEmail ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-400" />
+                        <span className="text-emerald-400">Email Copied to Clipboard</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        <span>Copy Email Address</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              )}
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-[#263247]">
             <div className="md:col-span-5 space-y-4">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#5B8CFF] to-[#8B7CFF] p-[1px]">
-                  <div className="w-full h-full rounded-[7px] bg-[#080B12] flex items-center justify-center font-mono font-bold text-xs text-[#F1F5F9]">
-                    {profile.name
-                      .split(' ')
-                      .map((part) => part[0])
-                      .join('')
-                      .slice(0, 2)
-                      .toUpperCase()}
-                  </div>
-                </div>
-                <span className="font-mono font-semibold text-base text-[#F1F5F9]">
-                  {settings.brandLogoText}
-                </span>
+                <BrandLogoMark
+                  name={profile.name}
+                  profileImage={profile.profileImage}
+                  dataVersion={settings.dataVersion}
+                  sizeClass="w-8 h-8"
+                  innerRadiusClass="rounded-[7px]"
+                  textSizeClass="text-xs"
+                />
+                {settings.brandLogoText && (
+                  <span className="font-mono font-semibold text-base text-[#F1F5F9]">
+                    {settings.brandLogoText}
+                  </span>
+                )}
               </div>
               <p className="text-sm text-[#94A3B8] leading-relaxed max-w-md">
                 {settings.footerSummary}
