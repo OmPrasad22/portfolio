@@ -747,6 +747,7 @@ const PermittedSocialIcons: React.FC<{
         <a
           href={`mailto:${socialLinks.email}`}
           aria-label={`Send email to ${socialLinks.email}`}
+          target="_blank"
           className={`group inline-flex items-center justify-center rounded-xl border border-[#263247] bg-[#121826]/90 text-[#94A3B8] hover:text-[#F1F5F9] hover:border-[#5B8CFF]/60 hover:bg-[#192235] transition-all duration-200 hover:-translate-y-0.5 shadow-sm ${btnPadding}`}
         >
           <Mail className={`${iconDim} text-[#5B8CFF] transition-transform duration-200 group-hover:scale-110`} />
@@ -1941,9 +1942,9 @@ export function App() {
                   <h2 className="text-3xl sm:text-4xl font-bold text-[#F1F5F9] tracking-tight">
                     Skills & Operational Domains
                   </h2>
-                  <p className="text-sm sm:text-base text-[#94A3B8] max-w-2xl">
+                  {/* <p className="text-sm sm:text-base text-[#94A3B8] max-w-2xl">
                     Managed via <code className="text-xs font-mono text-[#F1F5F9]">public/data/skills.json</code> through Pages CMS.
-                  </p>
+                  </p> */}
                 </div>
 
                 <div className="relative w-full md:w-72">
@@ -2175,9 +2176,9 @@ export function App() {
                   <h2 className="text-3xl sm:text-4xl font-bold text-[#F1F5F9] tracking-tight">
                     Featured & Technical Projects
                   </h2>
-                  <p className="text-sm sm:text-base text-[#94A3B8] max-w-2xl">
+                  {/* <p className="text-sm sm:text-base text-[#94A3B8] max-w-2xl">
                     Managed via <code className="text-xs font-mono text-[#F1F5F9]">public/data/projects.json</code> through Pages CMS.
-                  </p>
+                  </p> */}
                 </div>
 
                 <div className="flex flex-wrap gap-2">
@@ -2444,6 +2445,7 @@ export function App() {
                 <div className="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-3 shrink-0">
                   <a
                     href={`mailto:${socialLinks.email}`}
+                    target="_blank"
                     className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#5B8CFF] hover:bg-[#4A7DF2] text-[#080B12] font-semibold text-sm transition-all shadow-lg shadow-[#5B8CFF]/20"
                   >
                     <Mail className="w-4 h-4" />
