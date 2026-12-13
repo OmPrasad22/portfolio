@@ -1,19 +1,4 @@
 {
-  "name": "Om Prasad",
-  "designation": "Assistant Systems Engineer",
-  "rotatingRoles": [
-    "Site Reliability Engineer",
-    "Linux (RHEL)",
-    "Oracle SQL",
-    "Unix (HP-Unix)",
-    "Production Support Engineer",
-    "Task Automation"
-  ],
-  "introduction": "Ensuring seamless application operations, troubleshooting critical production issues, maintaining system reliability, and delivering efficient incident resolution within strict SLAs.",
-  "aboutExtended": "Assistant System Engineer at TCS with 2 years of experience in production / application support for SBI's TCS BaNCS Core Banking Solution, skilled in Linux, SQL, PL/SQL, Shell scripting, Python, Oracle DB, Autosys, incident management, troubleshooting, log analysis, RCA, and automation, with a strong interest in DevOps operations, and process improvement.",
-  "availabilityStatus": "Available for Site Reliability Engineer",
-  "location": "Mumbai, India · Remote / Hybrid",
-  "yearsExperience": "2 Years",
   "metrics": [
     {
       "label": "Production Uptime",
@@ -31,7 +16,22 @@
       "detail": "Production services & Batch Jobs"
     }
   ],
-  "profileImage": "/assets/profile/profile.png",
+  "name": "Om Prasad",
+  "designation": "Assistant Systems Engineer",
+  "rotatingRoles": [
+    "Site Reliability Engineer",
+    "Linux (RHEL)",
+    "Oracle SQL",
+    "Unix (HP-Unix)",
+    "Production Support Engineer",
+    "Task Automation"
+  ],
+  "introduction": "Ensuring seamless application operations, troubleshooting critical production issues, maintaining system reliability, and delivering efficient incident resolution within strict SLAs.",
+  "aboutExtended": "Assistant System Engineer at TCS with 2 years of experience in production / application support for SBI's TCS BaNCS Core Banking Solution, skilled in Linux, SQL, PL/SQL, Shell scripting, Python, Oracle DB, Autosys, incident management, troubleshooting, log analysis, RCA, and automation, with a strong interest in DevOps operations, and process improvement.",
+  "availabilityStatus": "Available for Site Reliability Engineer",
+  "location": "Mumbai, India · Remote / Hybrid",
+  "yearsExperience": "2 Years",
+  "profileImage": "/assets/profile/profile.webp",
   "resume": "/documents/resume.pdf",
   "resumeFilename": "Om_Prasad_Resume.pdf"
 }
